@@ -1,0 +1,331 @@
+# Java OOP Concept Ontology
+# Lightweight concept graph for LLM navigation and human reference.
+# Each concept has: id, name, layer, related concepts, common_mistakes refs, assessment_items refs.
+
+concepts:
+
+  # ── LAYER 1: OBJECTS AND CLASSES ──────────────────────────────────────────
+
+  - id: C001
+    name: Class Definition
+    layer: Objects-and-Classes
+    keywords: [class, fields, methods, constructor, this]
+    related: [C002, C003, C004, C005]
+    facts_file: wiki/01-objects-classes/facts.md
+    pitfalls_file: wiki/01-objects-classes/pitfalls.md
+    common_mistakes: [M001, M004, M006]
+
+  - id: C002
+    name: Object Instantiation
+    layer: Objects-and-Classes
+    keywords: [new, reference variable, null, heap]
+    related: [C001, C003]
+    common_mistakes: [M006]
+
+  - id: C003
+    name: Constructors
+    layer: Objects-and-Classes
+    keywords: [constructor overloading, default constructor, super(), this()]
+    related: [C001, C002, C010]
+    common_mistakes: [M004]
+
+  - id: C004
+    name: Encapsulation
+    layer: Objects-and-Classes
+    keywords: [private, public, protected, getter, setter, data hiding]
+    related: [C001, C005, C015]
+    common_mistakes: [M005, M007]
+
+  - id: C005
+    name: Access Modifiers
+    layer: Objects-and-Classes
+    keywords: [public, private, protected, package-private, visibility]
+    related: [C004]
+    common_mistakes: [M005]
+
+  - id: C006
+    name: Static Members
+    layer: Objects-and-Classes
+    keywords: [static field, static method, class variable, Math class]
+    related: [C001, C002]
+    common_mistakes: [M003]  # students incorrectly make classes/fields static
+
+  # ── LAYER 2: THINKING IN OBJECTS ──────────────────────────────────────────
+
+  - id: C007
+    name: Object Composition
+    layer: Thinking-in-Objects
+    keywords: [HAS-A, composition, aggregation, association]
+    related: [C001, C008, C011]
+    facts_file: wiki/02-thinking-in-objects/facts.md
+    pitfalls_file: wiki/02-thinking-in-objects/pitfalls.md
+    common_mistakes: [M007, M009]
+
+  - id: C008
+    name: Class Design Guidelines
+    layer: Thinking-in-Objects
+    keywords: [cohesion, SRP, naming conventions, immutability]
+    related: [C007, C004]
+    common_mistakes: [M001, M002, M007]
+
+  - id: C009
+    name: Immutable Classes
+    layer: Thinking-in-Objects
+    keywords: [final, String immutability, defensive copy]
+    related: [C008, C004]
+
+  # ── LAYER 3: INHERITANCE AND POLYMORPHISM ─────────────────────────────────
+
+  - id: C010
+    name: Inheritance
+    layer: Inheritance-Polymorphism
+    keywords: [extends, IS-A, superclass, subclass, super keyword]
+    related: [C003, C011, C012, C013]
+    facts_file: wiki/03-inheritance-polymorphism/facts.md
+    pitfalls_file: wiki/03-inheritance-polymorphism/pitfalls.md
+    common_mistakes: [M007, M009]
+
+  - id: C011
+    name: Method Overriding
+    layer: Inheritance-Polymorphism
+    keywords: [override, @Override, super.method(), toString, equals]
+    related: [C010, C012]
+    common_mistakes: [M008]
+
+  - id: C012
+    name: Polymorphism and Dynamic Binding
+    layer: Inheritance-Polymorphism
+    keywords: [polymorphism, dynamic dispatch, late binding, substitution principle]
+    related: [C010, C011, C014]
+    common_mistakes: [M009]
+
+  - id: C013
+    name: Object Class
+    layer: Inheritance-Polymorphism
+    keywords: [Object, toString(), equals(), hashCode()]
+    related: [C011]
+
+  - id: C014
+    name: Casting and instanceof
+    layer: Inheritance-Polymorphism
+    keywords: [casting, ClassCastException, instanceof, downcasting, upcasting]
+    related: [C012]
+    common_mistakes: [M010]
+
+  - id: C015
+    name: ArrayList and Collections
+    layer: Inheritance-Polymorphism
+    keywords: [ArrayList, generic type, List, Collections, for-each]
+    related: [C012, C004]
+
+  # ── LAYER 4: EXCEPTION HANDLING ───────────────────────────────────────────
+
+  - id: C016
+    name: Exception Hierarchy
+    layer: Exception-Handling
+    keywords: [Throwable, Error, Exception, RuntimeException, checked, unchecked]
+    related: [C017, C018, C019]
+    facts_file: wiki/04-exception-handling/facts.md
+    pitfalls_file: wiki/04-exception-handling/pitfalls.md
+    common_mistakes: [M011, M012]
+
+  - id: C017
+    name: Try-Catch-Finally
+    layer: Exception-Handling
+    keywords: [try, catch, finally, multi-catch, exception propagation]
+    related: [C016, C018]
+    common_mistakes: [M011, M012]
+
+  - id: C018
+    name: Custom Exceptions
+    layer: Exception-Handling
+    keywords: [custom exception, extends Exception, throws clause, throw]
+    related: [C016, C017]
+    common_mistakes: [M011]
+
+  - id: C019
+    name: Input Validation Pattern
+    layer: Exception-Handling
+    keywords: [defensive programming, validate input, Scanner exceptions]
+    related: [C017, C018]
+    common_mistakes: [M013]
+
+  # ── LAYER 5: ABSTRACT CLASSES AND INTERFACES ─────────────────────────────
+
+  - id: C020
+    name: Abstract Classes
+    layer: Abstract-Interfaces
+    keywords: [abstract, abstract method, cannot instantiate, template method]
+    related: [C021, C010, C012]
+    facts_file: wiki/05-abstract-interfaces/facts.md
+    pitfalls_file: wiki/05-abstract-interfaces/pitfalls.md
+    common_mistakes: [M009, M014]
+
+  - id: C021
+    name: Interfaces
+    layer: Abstract-Interfaces
+    keywords: [interface, implements, default method, multiple interfaces]
+    related: [C020, C012]
+    common_mistakes: [M014, M015]
+
+  - id: C022
+    name: Abstract Class vs Interface
+    layer: Abstract-Interfaces
+    keywords: [when to use, IS-A vs CAN-DO, design choice]
+    related: [C020, C021]
+    common_mistakes: [M014]
+
+  - id: C023
+    name: Enum Types
+    layer: Abstract-Interfaces
+    keywords: [enum, type safety, switch on enum, ordinal, name]
+    related: [C021]
+    common_mistakes: [M016]  # students use String instead of enum for status/priority
+
+  # ── LAYER 6: GUI AND EVENT-DRIVEN ─────────────────────────────────────────
+
+  - id: C024
+    name: Swing Basics
+    layer: GUI-Basics
+    keywords: [JFrame, JPanel, JButton, JLabel, JTextField, layout manager]
+    related: [C025, C026]
+    facts_file: wiki/06-gui-basics/facts.md
+
+  - id: C025
+    name: Layout Managers
+    layer: GUI-Basics
+    keywords: [FlowLayout, BorderLayout, GridLayout, BoxLayout, null layout]
+    related: [C024]
+
+  - id: C026
+    name: Event-Driven Programming
+    layer: Event-Driven
+    keywords: [ActionListener, event source, event handler, inner class, lambda]
+    related: [C024, C027]
+    facts_file: wiki/07-event-driven/facts.md
+
+  - id: C027
+    name: Anonymous and Inner Classes
+    layer: Event-Driven
+    keywords: [anonymous class, inner class, lambda expression, functional interface]
+    related: [C026]
+
+
+# ── COMMON MISTAKES INDEX ──────────────────────────────────────────────────
+# Cross-reference: full details in common-mistakes/README.md
+
+mistakes:
+  - id: M001
+    summary: "Missing or insufficient code comments"
+    severity: high
+    years_observed: [2022, 2023, 2024, 2025]
+    concepts: [C001, C008]
+
+  - id: M002
+    summary: "Filename does not match class name"
+    severity: medium
+    years_observed: [2022]
+    concepts: [C001]
+
+  - id: M003
+    summary: "Incorrectly using static for class members that should be instance-level"
+    severity: medium
+    years_observed: [2022]
+    concepts: [C006]
+
+  - id: M004
+    summary: "Placing multiple unrelated questions/classes in a single file"
+    severity: medium
+    years_observed: [2022, 2023, 2025]
+    concepts: [C001, C008]
+
+  - id: M005
+    summary: "Poor or missing encapsulation: public fields instead of private + getters/setters"
+    severity: high
+    years_observed: [2022, 2023, 2024, 2025]
+    concepts: [C004, C005]
+
+  - id: M006
+    summary: "Program cannot compile or has syntax errors in main method"
+    severity: critical
+    years_observed: [2022, 2023]
+    concepts: [C001, C002]
+
+  - id: M007
+    summary: "Confused IS-A (inheritance) with HAS-A (composition): incorrect class hierarchy"
+    severity: high
+    years_observed: [2022, 2023]
+    concepts: [C007, C010]
+    example: "Modelling a pool as a cube instead of using a Volume interface"
+
+  - id: M008
+    summary: "Overriding exception contract incorrectly: stronger preconditions in subclass"
+    severity: medium
+    years_observed: [2023]
+    concepts: [C011, C016]
+
+  - id: M009
+    summary: "Interface or abstract class defined but not used polymorphically in practice"
+    severity: high
+    years_observed: [2023, 2024, 2025]
+    concepts: [C020, C021, C012]
+
+  - id: M010
+    summary: "Unsafe casting without instanceof check"
+    severity: medium
+    years_observed: [2023]
+    concepts: [C014]
+
+  - id: M011
+    summary: "Custom exception classes defined but never thrown or caught in practice"
+    severity: high
+    years_observed: [2023, 2024, 2025]
+    concepts: [C017, C018]
+
+  - id: M012
+    summary: "Empty catch block or catch block that only prints error without recovery"
+    severity: medium
+    years_observed: [2024, 2025]
+    concepts: [C017]
+
+  - id: M013
+    summary: "No input validation: program crashes on invalid user input"
+    severity: high
+    years_observed: [2022, 2023, 2024, 2025]
+    concepts: [C019]
+
+  - id: M014
+    summary: "Required use of abstract class substituted with regular class or interface only"
+    severity: high
+    years_observed: [2023]
+    concepts: [C020, C022]
+
+  - id: M015
+    summary: "Interface declared but variables declared using concrete class type, losing polymorphism"
+    severity: medium
+    years_observed: [2025]
+    concepts: [C021, C012]
+
+  - id: M016
+    summary: "String constants used for task status/priority instead of enum types"
+    severity: medium
+    years_observed: [2025]
+    concepts: [C023]
+
+  - id: M017
+    summary: "All code centralised in a single .java file with no package structure"
+    severity: high
+    years_observed: [2025]
+    concepts: [C001, C008]
+
+  - id: M018
+    summary: "Missing UML class diagram in written report"
+    severity: medium
+    years_observed: [2023, 2024, 2025]
+    concepts: [C008]
+
+  - id: M019
+    summary: "Report has description but no runnable demo or screenshot"
+    severity: medium
+    years_observed: [2023, 2024, 2025]
+    concepts: []

@@ -1,0 +1,425 @@
+{
+  "generated": "2026-05-07T09:36:22Z",
+  "file_count": 19,
+  "topics": {
+    "wiki/01-objects-classes": {
+      "color": "#58a6ff",
+      "week": "5–6",
+      "lectures": [
+        "lecture11",
+        "lecture12",
+        "lecture13",
+        "lecture19"
+      ],
+      "summary": "Classes, objects, constructors, encapsulation, access modifiers, static members"
+    },
+    "wiki/02-thinking-in-objects": {
+      "color": "#3fb950",
+      "week": "8, 14",
+      "lectures": [
+        "lecture15",
+        "lecture22"
+      ],
+      "summary": "UML class diagrams, program design, IS-A vs HAS-A, association vs dependency"
+    },
+    "wiki/03-inheritance-polymorphism": {
+      "color": "#f0883e",
+      "week": "11, 14",
+      "lectures": [
+        "lecture20",
+        "lecture23"
+      ],
+      "summary": "extends, super, method overriding, dynamic binding, polymorphism"
+    },
+    "wiki/04-exception-handling": {
+      "color": "#f85149",
+      "week": "10",
+      "lectures": [
+        "lecture18"
+      ],
+      "summary": "try-catch-finally, throw/throws, checked vs unchecked, custom exceptions"
+    },
+    "wiki/05-abstract-interfaces": {
+      "color": "#bc8cff",
+      "week": "13",
+      "lectures": [
+        "lecture21"
+      ],
+      "summary": "Abstract classes, interfaces, default methods, IS-A vs CAN-DO"
+    },
+    "wiki/06-gui-basics": {
+      "color": "#39d353",
+      "week": "—",
+      "lectures": [],
+      "summary": "⚠️ Slides not uploaded — Swing, JFrame, layout managers"
+    },
+    "wiki/07-event-driven": {
+      "color": "#ffa657",
+      "week": "—",
+      "lectures": [],
+      "summary": "⚠️ Slides not uploaded — ActionListener, inner classes, Timer"
+    }
+  },
+  "files": {
+    "wiki/01-objects-classes/facts.md": {
+      "path": "wiki/01-objects-classes/facts.md",
+      "folder": "wiki/01-objects-classes",
+      "filename": "facts.md",
+      "title": "Objects and Classes",
+      "tags": [
+        "oop",
+        "class",
+        "object",
+        "constructor",
+        "encapsulation",
+        "static",
+        "instance"
+      ],
+      "layer": "wiki",
+      "status": "",
+      "source_lectures": [
+        "lecture11",
+        "lecture12",
+        "lecture13",
+        "lecture19"
+      ],
+      "related": "",
+      "links": [
+        "wiki/03-inheritance-polymorphism/facts",
+        "wiki/01-objects-classes/pitfalls",
+        "common-mistakes/README"
+      ],
+      "content": "# Objects and Classes — Facts\n\n**Source lectures**: lecture11 (Week 5), lecture12 (Week 5), lecture13 (Week 6), lecture19 (Week 10)\n\n---\n\n## 1. Class vs Object\n\n> \"A class is a general description of the properties and behaviors of some group of entities.\"\n> \"An object is a specific member of a class.\"\n\n- A **class** is a source code blueprint (template) for objects — it specifies behaviors and properties\n- An **object** is a specific instance of that class, created with `new`\n- The class does not exist physically; an object is a physical entity in memory\n\n```java\n// Class declaration\npublic class BankAccount {\n    private int balance;\n    private int accountNumber;\n    private String accountName;\n\n    public BankAccount(int num, String name) {\n        accountNum = num;\n        accountName = name;\n        balance = 0;\n    }\n\n    public void credit(int amount)  { balance = balance + amount; }\n    public void debit(int amount)   { balance = balance - amount; }\n    public int  getBalance()        { return balance; }\n}\n```\n\n---\n\n## 2. Creating Objects (Instantiation)\n\n```java\n// Two-step process\nBankAccount savings;                         // declares reference variable\nsavings = new BankAccount(1001, \"Alice\");    // allocates memory, calls constructor\n\n// Shorthand (one step)\nBankAccount cheque = new BankAccount(1002, \"Bob\");\n```\n\n- `new` reads the class definition, allocates memory, calls the constructor\n- The variable (`savings`) holds a **reference** (memory address) to the object — not the object itself\n- Two references can point to the same object: `BankAccount x = savings;`\n\n---\n\n## 3. Instance Variables\n\n- Declared in the class body (not inside any method)\n- Each object gets its own copy: `savings.balance` and `cheque.balance` are independent\n- Default values if not initialised: `int`/`byte`/`short`/`char` → 0; `float`/`double` → 0.0; `boolean` → false; objects → null\n\n```java\npublic class BankAccount {\n    private int balance;          // instance variable — one per object\n    private String accountName;   // instance variable\n    public static double interestRate = 0.04; // class variable — one for all\n}\n```\n\n---\n\n## 4. Encapsulation\n\n> \"Any changes to the object's state (its variables) should be made by that object's methods. We should make it difficult, if not impossible, for a client to access an object's variables directly.\"\n\nImplementation:\n1. Declare all instance variables `private`\n2. Provide `public` accessor (getter) and mutator (setter) methods\n3. Validate inside setters before assigning\n\n```java\npublic class Person {\n    private String name;\n    private int age;\n\n    public Person(String name, int age) {\n        this.name = name;\n        this.age = age;\n    }\n\n    public String getName() { return name; }\n    public void setName(String name) { this.name = name; }\n\n    public int getAge() { return age; }\n    public void setAge(int age) {\n        if (age > 0) { this.age = age; }  // validation in setter\n    }\n}\n```\n\n> \"Public variables violate the spirit of encapsulation because they allow the client to reach in and modify the object's internal values directly.\" — lecture19\n\n---\n\n## 5. Access Modifiers\n\n| Modifier | Same class | Same package | Subclass | Anywhere |\n|---|---|---|---|---|\n| `private`   | ✓ | ✗ | ✗ | ✗ |\n| *(default)* | ✓ | ✓ | ✗ | ✗ |\n| `protected` | ✓ | ✓ | ✓ | ✗ |\n| `public`    | ✓ | ✓ | ✓ | ✓ |\n\n```java\npackage s.t;\npublic class A {\n   private int pv;   // only accessible within A\n   int d;            // package-private: accessible in same package\n   public int pb;    // accessible everywhere\n}\n\npackage s.u;\npublic class C {\n   A a = new A();\n   a.pv = 0;  // ERROR — private\n   a.d  = 0;  // ERROR — different package\n   a.pb = 0;  // OK — public\n}\n```\n\n---\n\n## 6. Constructors\n\n- Same name as class, **no return type** (not even `void`)\n- Called automatically when `new` is used\n- If no constructor is defined, Java provides a default no-arg constructor automatically\n- Once you write any constructor, the default constructor disappears — define it explicitly if still needed\n\n```java\npublic class Cube {\n    double length, breadth, height;\n\n    Cube() {                                        // no-arg constructor\n        length = breadth = height = 10.0;\n    }\n\n    Cube(double l, double b, double h) {            // parameterised constructor\n        length = l; breadth = b; height = h;\n    }\n\n    public double getVolume() { return length * breadth * height; }\n}\n```\n\n**Constructor overloading**: multiple constructors with different parameter lists — JVM selects by argument types.\n\n---\n\n## 7. The `this` Reference\n\nTwo uses:\n\n```java\n// Use 1: disambiguate field vs parameter with same name\npublic Account(String name, long acctNumber, double balance) {\n    this.name       = name;         // this.name = field, name = parameter\n    this.acctNumber = acctNumber;\n    this.balance    = balance;\n}\n\n// Use 2: call another constructor in same class (must be first statement)\npublic Point() {\n    this(0, 0);   // calls Point(int x, int y)\n}\n```\n\n---\n\n## 8. Static vs Instance Members\n\n```java\npublic class Counter {\n    private static int count = 0;   // ONE copy shared by all objects\n    private int id;                  // each object has its own copy\n\n    public Counter() {\n        count++;\n        this.id = count;\n    }\n\n    public static int getCount() { return count; }  // class method: no object needed\n    public int getId()           { return id; }      // instance method: needs object\n}\n\n// Usage:\nCounter.getCount();   // static — via class name\nCounter c = new Counter();\nc.getId();            // instance — via object reference\n```\n\n> \"Static methods cannot refer to the non-static data members of the class because values for those only exist for instances.\" — lecture12\n\n---\n\n## 9. Primitive vs Object (Reference) Variables\n\n```java\nint x = 10;\nint y = x;      // copy of VALUE — changing y does not affect x\n\nint[] c = {10, 20, 30};\nint[] d = c;    // copy of REFERENCE — c and d point to the same array\nd[1] = 50;      // also changes c[1]!\n```\n\nObjects are always **passed by reference** in Java. The reference is passed by value — the method gets a copy of the address, which points to the original object.\n\n---\n\n## 10. The `toString()` Method\n\nOverride `toString()` so objects print usefully:\n\n```java\npublic class MyPoint {\n    private final int x, y;\n\n    public MyPoint(int x, int y) { this.x = x; this.y = y; }\n\n    @Override\n    public String toString() { return \"X=\" + x + \" Y=\" + y; }\n}\n\nMyPoint mp = new MyPoint(37, 47);\nSystem.out.println(mp);   // calls toString() automatically → \"X=37 Y=47\"\n```\n",
+      "size": 6636
+    },
+    "wiki/01-objects-classes/pitfalls.md": {
+      "path": "wiki/01-objects-classes/pitfalls.md",
+      "folder": "wiki/01-objects-classes",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Objects and Classes — Student Pitfalls\n\n---\n\n## Pitfall 1: Filename Does Not Match Class Name\n\n**Error**: `public class SolutionA` in a file called `question1.java`  \n**Effect**: Compilation error on any standard Java setup  \n**Rule**: `public class Foo` → file must be named `Foo.java` (case-sensitive)\n\n---\n\n## Pitfall 2: Multiple Unrelated Classes in One File\n\n**What students do**: Put three assignment questions into one file for convenience.  \n**Effect**: Compilation confusion, structure problems, deductions.  \n**Fix**: One `public` class per file, one file per logical unit.\n\n---\n\n## Pitfall 3: Making Helper Classes `static` Incorrectly\n\n**Example seen in student work**:\n```java\n// Wrong — StatisticsCalculator is a meaningful class, not a utility\npublic static class StatisticsCalculator { ... }\n```\n**When `static` nested class is appropriate**: When the nested class doesn't need access to the outer class's instance members.  \n**When regular (non-static) class is appropriate**: Almost always for top-level design classes.\n\n---\n\n## Pitfall 4: Default Constructor Disappears After Adding Custom Constructor\n\n```java\nclass Point {\n    public Point(int x, int y) { ... }  // custom constructor defined\n}\n\nPoint p = new Point();  // CompileError! No default constructor anymore\n```\n**Fix**: Explicitly define the no-arg constructor if you need it.\n\n---\n\n## Pitfall 5: Constructors vs Methods\n\n| | Constructor | Method |\n|---|---|---|\n| Name | Same as class | Any name |\n| Return type | None (not even void) | Has return type |\n| Called | With `new` | On an object/class |\n\nCommon confusion: writing `public void Circle(double r)` — this is a method named `Circle`, NOT a constructor.\n\n---\n\n## Pitfall 6: Public Fields (Missing Encapsulation)\n\n```java\npublic class Book {\n    public String title;   // Bad — anyone can modify directly\n    public double price;\n}\n```\n**Always use `private` fields with getters/setters.** This allows validation, future refactoring, and is required by assignment rubrics.\n",
+      "size": 2015
+    },
+    "wiki/02-thinking-in-objects/facts.md": {
+      "path": "wiki/02-thinking-in-objects/facts.md",
+      "folder": "wiki/02-thinking-in-objects",
+      "filename": "facts.md",
+      "title": "Thinking in Objects — OOP Design",
+      "tags": [
+        "oop",
+        "uml",
+        "class-diagram",
+        "composition",
+        "association",
+        "design",
+        "program-design"
+      ],
+      "layer": "wiki",
+      "status": "",
+      "source_lectures": [
+        "lecture15",
+        "lecture22"
+      ],
+      "related": "",
+      "links": [
+        "wiki/01-objects-classes/facts",
+        "wiki/03-inheritance-polymorphism/facts",
+        "wiki/02-thinking-in-objects/pitfalls"
+      ],
+      "content": "# Thinking in Objects — OOP Design Facts\n\n**Source lectures**: lecture15 (Week 8), lecture22 (Week 14)\n\n---\n\n## 1. Program Design Process\n\n> \"The user story is to a good software product as the screenplay is to a good film.\" — lecture15\n\nSteps:\n1. Requirements analysis (user stories)\n2. Program design (class diagrams, system behaviour)\n3. Coding\n4. Testing\n5. Maintenance\n\nA **user story** describes software functionality from the user's perspective:\n- Nouns in the story → objects/classes to create\n- Verbs in the story → methods (behaviours) the objects perform\n\n---\n\n## 2. UML Class Diagram\n\nA class in UML has three sections:\n\n```\n+----------------------------------+\n| Book                             |  ← Class name\n|----------------------------------|\n| - id: int                        |  ← Attributes (- = private)\n| - title: String                  |  ← (+ = public, # = protected)\n| - author: String                 |\n|----------------------------------|\n| + borrow(reader: Reader): void   |  ← Methods\n| + returnBook(): void             |\n+----------------------------------+\n```\n\nUML access modifiers:\n- `+` public\n- `-` private\n- `#` protected\n\n---\n\n## 3. Four Class Relationships\n\n### Dependency (虚线带箭头 / dashed arrow)\nOne class uses another temporarily (method parameter or local variable). Short-term, no persistent reference stored.\n\n```\nEmailService ..> User\n// EmailService uses User.getEmail() in one method, but doesn't store User\n```\n\n### Association (实线 / solid line)\nTwo classes have a lasting connection — one stores a reference to the other. Often with multiplicity (`1..*`, `*`).\n\n```\nProfessor --- Student  (1..* on both sides)\n// professor.getStudents(), student.getProfessors()\n```\n\n### Aggregation (空心菱形 / open diamond)\nWhole-part relationship where the part can exist independently.\n\n```\nLibrary ◇--- Book   (Library HAS-A list of Books; Book can exist without Library)\n```\n\n### Inheritance (实线带三角 / solid arrow to parent)\nIS-A relationship. Subclass inherits all parent attributes and methods.\n\n```\nDog --|> Animal\n本科课程 --|> 课程\n```\n\n---\n\n## 4. Composition vs Inheritance (IS-A vs HAS-A)\n\n| Relationship | Keyword | Example |\n|---|---|---|\n| IS-A (inheritance) | `extends` | `FictionBook` IS-A `Book` |\n| HAS-A (composition) | field | `Library` HAS-A list of `Book`s |\n\n> Classic mistake observed in student work: modelling a swimming pool as a subclass of Cube.  \n> A Pool is NOT a Cube — it HAS dimensions (length, width, depth).\n\n```java\n// WRONG\nclass Pool extends Cube { ... }\n\n// CORRECT\nclass Pool {\n    private double length, width, depth;\n\n    public double calculateVolume() { return length * width * depth; }\n\n    /** 1 cubic metre = 1000 litres */\n    public double calculateCapacityLitres() { return calculateVolume() * 1000; }\n}\n```\n\n---\n\n## 5. Information Hiding and Modularity\n\n> \"Modularity: the important software engineering principle of decomposing a system into modules with clear dependencies.\"\n\n> \"A class should clearly define the services it provides (public methods) and hide internal details (attributes and some methods).\"\n\nThree types of object interaction:\n- **Giving information** (returning a value)\n- **Asking for information** (query)\n- **Requesting action** (command)\n\nOne object (the **client**) calls methods on another (the **server**). While running, every object may act as both.\n\n---\n\n## 6. Association and Dependency (lecture22)\n\n**Association**: direct reference between classes, often long-term.\n\n```java\nclass Professor {\n    private List<Student> students;   // professor holds reference to students\n}\n```\n\n**Dependency**: temporary use of another class, often method-based and short-term.\n\n```java\nclass EmailService {\n    public void sendNotification(User user) {\n        String email = user.getEmail();   // uses User only in this method\n        // EmailService does NOT store user as a field\n    }\n}\n```\n\nKey difference: does the class **store** a reference to the other class? If yes → Association. If only used in one method → Dependency.\n\n---\n\n## 7. Object Interaction Diagrams (lecture15)\n\nThree types of diagrams to show object interaction:\n\n**Message-passing diagram**: shows which objects send messages to which — focus is on communication paths and direction.\n\n**Sequence diagram**: shows interactions in time order (vertical = time, horizontal arrows = messages).\n\n```\nStudent ->> CourseService : selectCourse(courseID)\nCourseService ->> Database : queryCourse(courseID)\nDatabase -->> CourseService : courseList\nCourseService -->> Student : result\n```\n\n**Communication diagram**: shows object interaction structure with numbered messages.\n",
+      "size": 4635
+    },
+    "wiki/02-thinking-in-objects/pitfalls.md": {
+      "path": "wiki/02-thinking-in-objects/pitfalls.md",
+      "folder": "wiki/02-thinking-in-objects",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Thinking in Objects — Student Pitfalls\n\n---\n\n## Pitfall 1: God Class Anti-Pattern\n\nPlacing all logic in one giant class (often `Main` or `Library`):\n```java\npublic class Library {\n    // 500 lines: user management, book management,\n    // borrowing logic, display logic, file I/O, validation...\n}\n```\n\n**Fix**: Apply Single Responsibility — each class does one thing. Split into `Library` (data), `BorrowService` (operations), `Main` (UI).\n\n---\n\n## Pitfall 2: Returning Internal Mutable Collections Directly\n\n```java\npublic class Library {\n    private List<Book> books = new ArrayList<>();\n\n    public List<Book> getBooks() {\n        return books;  // caller can modify the internal list!\n    }\n}\n```\n\n**Fix**: Return an unmodifiable view or a copy:\n```java\npublic List<Book> getBooks() {\n    return Collections.unmodifiableList(books);\n}\n```\n\n---\n\n## Pitfall 3: Overusing Primitive Types for Domain Concepts\n\n```java\nprivate String bookStatus;   // \"available\", \"borrowed\", \"reserved\" — error-prone\nprivate int userType;        // 0=reader, 1=admin — magic numbers\n```\n\n**Fix**: Model domain concepts properly:\n```java\nprivate BookStatus status;   // enum\nprivate UserRole role;       // enum\n```\n\n---\n\n## Pitfall 4: Shallow Object Design — Only Getters and Setters\n\n```java\npublic class BorrowRecord {\n    private String bookIsbn;\n    private String userId;\n    private LocalDate date;\n    // Only getters and setters — no behaviour\n}\n```\n\nObjects should encapsulate both **state** and **behaviour**. Add meaningful methods:\n```java\npublic boolean isOverdue() {\n    return LocalDate.now().isAfter(dueDate);\n}\n\npublic long getDaysOverdue() {\n    return isOverdue() ? ChronoUnit.DAYS.between(dueDate, LocalDate.now()) : 0;\n}\n```\n\n---\n\n## Pitfall 5: Constructors That Do Too Much\n\n```java\npublic Library() {\n    loadFromDatabase();     // side effects in constructor\n    startBackgroundSync();\n    registerShutdownHook();\n}\n```\n\nConstructors should only initialise object state. Heavy operations belong in explicit `init()` or factory methods.\n",
+      "size": 2045
+    },
+    "wiki/03-inheritance-polymorphism/facts.md": {
+      "path": "wiki/03-inheritance-polymorphism/facts.md",
+      "folder": "wiki/03-inheritance-polymorphism",
+      "filename": "facts.md",
+      "title": "Inheritance and Polymorphism",
+      "tags": [
+        "oop",
+        "inheritance",
+        "extends",
+        "super",
+        "override",
+        "polymorphism",
+        "dynamic-binding"
+      ],
+      "layer": "wiki",
+      "status": "",
+      "source_lectures": [
+        "lecture20",
+        "lecture23"
+      ],
+      "related": "",
+      "links": [
+        "wiki/01-objects-classes/facts",
+        "wiki/05-abstract-interfaces/facts",
+        "wiki/03-inheritance-polymorphism/pitfalls",
+        "common-mistakes/README"
+      ],
+      "content": "# Inheritance and Polymorphism — Facts\n\n**Source lectures**: lecture20 (Week 11), lecture23 (Week 14)\n\n---\n\n## 1. What is Inheritance?\n\n> \"Inheritance: a key feature of OOP that offers the ability of a class to inherit an existing class and increase its capabilities. It allows for the implicit definition of variables or methods for a class through an existing class.\"\n\n```java\nclass Person {\n    String name;\n    public Person(String name) { this.name = name; }\n    public void message() { System.out.println(\"This is person class\"); }\n}\n\nclass Student extends Person {\n    int studentId;\n    public Student(String name, int id) {\n        super(name);          // calls Person constructor\n        this.studentId = id;\n    }\n    @Override\n    public void message() { System.out.println(\"This is student class\"); }\n}\n```\n\n- `extends` declares an IS-A relationship\n- A class can have **only one** direct parent (single inheritance)\n- A parent class can have multiple child classes\n\n---\n\n## 2. The `super` Keyword — Three Uses\n\n```java\n// Use 1: refer to parent class instance variable (when same name exists in child)\nclass Dog extends Animal {\n    String color = \"black\";\n    void printColor() {\n        System.out.println(color);        // Dog's color\n        System.out.println(super.color);  // Animal's color\n    }\n}\n\n// Use 2: call parent class method\nclass FastCar extends Car {\n    void displayMsg() {\n        System.out.println(\"In child class FastCar\");\n        super.displayMsg();   // calls Car.displayMsg()\n    }\n}\n\n// Use 3: call parent class constructor (must be FIRST statement)\nclass Dog extends Animal {\n    int fleas;\n    public Dog(String name, int fleas) {\n        super(name);          // Animal constructor must come first\n        this.fleas = fleas;\n    }\n}\n```\n\n> \"If the first line is neither this() nor super(), the compiler automatically inserts a call to the parameterless superclass constructor.\" — lecture20\n\n---\n\n## 3. Constructor Chaining\n\nWhen `super()` is not explicit, Java inserts it automatically. This causes a compile error if the parent has no no-arg constructor:\n\n```java\nclass Parent {\n    int _x;\n    Parent(int x) { _x = x; }   // no default constructor!\n}\n\nclass Child extends Parent {\n    int _y;\n    Child(int y) {\n        // compiler inserts super() here — but Parent() doesn't exist!\n        _y = y;\n    }  // COMPILE ERROR\n}\n```\n\n**Two solutions**:\n1. Explicitly call `super(someValue)` in the child constructor\n2. Add a no-arg constructor to the parent\n\n**Execution order**:\n1. Call parent constructor (`super()`)\n2. Initialise fields of current class\n3. Execute body of current constructor\n\n---\n\n## 4. Method Overriding\n\n> \"A child class can override the definition of an inherited method in favor of its own. The type of the object executing the method determines which version is invoked.\"\n\nRules for valid override:\n- Same method name and parameter list (signature)\n- Same or covariant (narrower) return type\n- Same or weaker access modifier (cannot make more restrictive)\n- Cannot add new checked exceptions\n\n```java\nclass SuperClass {\n    void methodA() { System.out.println(\"In SuperClass\"); }\n}\n\nclass SubClass extends SuperClass {\n    @Override\n    void methodA() { System.out.println(\"In SubClass — Overriding!\"); }  // override\n\n    void methodA(int i) { System.out.println(\"In SubClass — Overloading!\"); }  // overload\n}\n```\n\n**Cannot override**:\n- `private` methods\n- `static` methods\n- `final` methods\n- Methods in `final` classes\n\nAccess overridden method via `super.methodA()` when needed.\n\n---\n\n## 5. Overloading vs Overriding\n\n| | Overloading | Overriding |\n|---|---|---|\n| Location | Same class | Parent + child class |\n| Signature | **Different** (parameter types/count) | **Same** |\n| Return type | Can differ | Same or covariant |\n| Purpose | Same operation, different data types | Redefine parent behaviour for subtype |\n\n---\n\n## 6. Polymorphism\n\n> \"Polymorphism occurs when the compile-time type and the runtime type are not consistent with each other.\"\n\nThree conditions for polymorphism:\n1. Inheritance (or interface implementation)\n2. Method overriding\n3. Parent class reference pointing to child class object\n\n```java\n// compile-time type = Person, runtime type = Student\nPerson p = new Student();\np.message();   // calls Student.message() — determined at RUNTIME (dynamic binding)\n```\n\n**Dynamic binding** (runtime polymorphism): JVM looks up the actual object type at runtime and calls the correct overridden method.\n\n**Static binding** (compile-time polymorphism): method overloading — resolved at compile time.\n\n---\n\n## 7. Polymorphism Through Inheritance\n\n```java\nclass Animal { public void sound() { System.out.println(\"...\"); } }\nclass Dog extends Animal { public void sound() { System.out.println(\"汪汪汪\"); } }\nclass Cat extends Animal { public void sound() { System.out.println(\"喵喵喵\"); } }\n\nAnimal animal1 = new Dog();\nAnimal animal2 = new Cat();\nanimal1.sound();   // → 汪汪汪  (Dog's version)\nanimal2.sound();   // → 喵喵喵  (Cat's version)\n```\n\n---\n\n## 8. Polymorphism Through Interfaces\n\n```java\ninterface Animal { void makeSound(); }\n\nclass Dog implements Animal {\n    public void makeSound() { System.out.println(\"Dog is barking\"); }\n}\nclass Cat implements Animal {\n    public void makeSound() { System.out.println(\"Cat is meowing\"); }\n}\n\nAnimal dog = new Dog();\nAnimal cat = new Cat();\ndog.makeSound();   // → Dog is barking\ncat.makeSound();   // → Cat is meowing\n```\n\n> \"A variable of an interface type can also reference an instance of its implementing class. This is another manifestation of polymorphism.\" — lecture23\n\n---\n\n## 9. Advantages of Polymorphism\n\n> \"Applications do not need to write separate code for each derived class, as they can be processed through the abstract base class. This technique, known as 'handling the variability with invariance,' greatly improves code reusability.\" — lecture23\n\n---\n\n## 10. Controlling Inheritance — `protected`\n\n- `protected` members are inherited into child classes\n- Accessible within the class, same package, AND in subclasses\n- Private members of parent are **not inherited** — child can only access them through public/protected parent methods\n\n```java\n// Private members not directly accessible in subclass:\nclass Child extends Parent {\n    void doSomething() {\n        // parent.privateField = 5;  // ERROR\n        parent.publicMethod();       // OK — calls parent method that accesses private field\n    }\n}\n```\n",
+      "size": 6458
+    },
+    "wiki/03-inheritance-polymorphism/pitfalls.md": {
+      "path": "wiki/03-inheritance-polymorphism/pitfalls.md",
+      "folder": "wiki/03-inheritance-polymorphism",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Inheritance and Polymorphism — Student Pitfalls\n\n---\n\n## Pitfall 1: IS-A vs HAS-A Confusion\n\n**Classic example from student work**:\n```java\n// Wrong — a Pool is NOT a type of Cube\nclass Pool extends Cube { }\n\n// Wrong — a swimming pool has dimensions, not an identity as a cube\nclass SwimmingPool extends RectangularPrism {\n    // capacity formula requires knowing 1 m³ = 1000 litres\n}\n```\n\n**Correct approach**:\n```java\nclass SwimmingPool {\n    private double length;\n    private double width;\n    private double depth;\n\n    public double calculateVolume() {\n        return length * width * depth;\n    }\n\n    /** Returns capacity in litres (1 cubic metre = 1000 litres). */\n    public double calculateCapacityLitres() {\n        return calculateVolume() * 1000;\n    }\n}\n```\n\n**Rule**: Ask \"Is a Pool fundamentally a type of Cube?\" — No. A Pool *has* dimensions; it doesn't *inherit* cube behaviour.\n\n---\n\n## Pitfall 2: Forgetting `super()` in Subclass Constructor\n\n```java\npublic class FictionBook extends Book {\n    private String genre;\n\n    public FictionBook(String isbn, String title, String author, String genre) {\n        // Missing: super(isbn, title, author);\n        this.genre = genre;  // fields from Book are not initialised!\n    }\n}\n```\n\n**Rule**: If the superclass has no no-arg constructor, the subclass constructor **must** explicitly call `super(...)` as its first statement.\n\n---\n\n## Pitfall 3: Missing `@Override` Annotation\n\n```java\npublic class Dog extends Animal {\n    public String Sound() {  // Typo: capital S — this is a NEW method, not an override!\n        return \"Woof\";\n    }\n}\n```\n\n**Fix**: Use `@Override`. If the method signature doesn't match the parent, the compiler catches it:\n```java\n@Override  // compiler error if Sound() doesn't match Animal.sound()\npublic String sound() {\n    return \"Woof\";\n}\n```\n\n---\n\n## Pitfall 4: Calling Subclass-Specific Methods Through Parent Reference\n\n```java\nAnimal a = new Dog(\"Rex\");\na.fetch();  // compile error — Animal doesn't have fetch()\n```\n\n**Fix**: Use `instanceof` and cast:\n```java\nif (a instanceof Dog) {\n    ((Dog) a).fetch();\n}\n```\n\nOr design so that `fetch()` belongs to the `Animal` interface if it applies broadly.\n\n---\n\n## Pitfall 5: Overriding `toString()` or `equals()` Incorrectly\n\n```java\n// Wrong signature — not actually overriding equals!\npublic boolean equals(String other) { ... }\n\n// Correct:\n@Override\npublic boolean equals(Object obj) {\n    if (!(obj instanceof Book)) return false;\n    Book other = (Book) obj;\n    return this.isbn.equals(other.isbn);\n}\n```\n\n---\n\n## Pitfall 6: Using Array Instead of ArrayList for Polymorphic Collection\n\n```java\nBook[] books = new Book[100]; // fixed size, messy null handling\n```\n\n**Prefer**:\n```java\nList<Book> books = new ArrayList<>();  // dynamic, polymorphic, iterable\n```\n",
+      "size": 2817
+    },
+    "wiki/04-exception-handling/facts.md": {
+      "path": "wiki/04-exception-handling/facts.md",
+      "folder": "wiki/04-exception-handling",
+      "filename": "facts.md",
+      "title": "Exception Handling",
+      "tags": [
+        "oop",
+        "exception",
+        "try",
+        "catch",
+        "finally",
+        "throws",
+        "throw",
+        "checked",
+        "unchecked"
+      ],
+      "layer": "wiki",
+      "status": "",
+      "source_lectures": [
+        "lecture18"
+      ],
+      "related": "",
+      "links": [
+        "wiki/04-exception-handling/pitfalls",
+        "common-mistakes/README"
+      ],
+      "content": "# Exception Handling — Facts\n\n**Source lectures**: lecture18 (Week 10)\n\n---\n\n## 1. What Are Exceptions?\n\n> \"Exceptions in Java are events that occur during the execution of a program that disrupt the normal flow of code execution. They represent exceptional conditions or errors that can happen at runtime.\"\n\nCommon causes:\n- Programming errors (e.g. dividing by zero, null pointer)\n- Invalid user input\n- Resource problems (file not found, network timeout)\n\n---\n\n## 2. Exception Hierarchy\n\n```\nThrowable\n├── Error              (JVM-level problems — do NOT catch)\n│   ├── OutOfMemoryError\n│   └── StackOverflowError\n└── Exception\n    ├── RuntimeException      ← UNCHECKED (no compile-time requirement)\n    │   ├── NullPointerException\n    │   ├── ArrayIndexOutOfBoundsException\n    │   ├── ArithmeticException         (e.g. divide by zero)\n    │   ├── ClassCastException\n    │   └── IllegalArgumentException\n    └── IOException           ← CHECKED (must declare or catch)\n        └── FileNotFoundException\n```\n\n**Checked exceptions**: compiler requires you to handle them (try-catch or `throws` declaration).  \n**Unchecked exceptions**: extend `RuntimeException` — no forced handling, often indicate programming bugs.\n\n---\n\n## 3. The Five Keywords\n\n`try` — `catch` — `throw` — `throws` — `finally`\n\n```java\ntry {\n    // Code that might throw an exception\n    int d = 0;\n    int a = 42 / d;              // throws ArithmeticException\n} catch (ArithmeticException e) {\n    System.out.println(\"Division by zero: \" + e.getMessage());\n} catch (Exception e) {\n    System.out.println(\"Other error: \" + e.getMessage());\n} finally {\n    // Always runs — use for cleanup (close files, connections, etc.)\n    System.out.println(\"This always executes\");\n}\n```\n\n> \"Once an exception is thrown, program control transfers out of the try block into the catch block. Execution never returns to the try block from a catch.\" — lecture18\n\n---\n\n## 4. Multiple catch Clauses\n\n- Each catch handles a different exception type\n- Inspected **in order** — put more specific types first\n- After one catch executes, others are bypassed\n\n```java\ntry {\n    int a = args.length;\n    int b = 42 / a;         // possible ArithmeticException\n    int c[] = {1};\n    c[42] = 9;              // possible ArrayIndexOutOfBoundsException\n} catch (ArithmeticException e) {\n    System.out.println(\"Arithmetic: \" + e);\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(\"Array: \" + e);\n}\n```\n\n---\n\n## 5. The `throw` Statement\n\nManually throw an exception:\n\n```java\nstatic void aMethod() {\n    try {\n        throw new NullPointerException(\"demo\");\n    } catch (NullPointerException e) {\n        System.out.println(\"Caught inside aMethod.\");\n        throw e;   // rethrow to caller\n    }\n}\n```\n\n> \"The flow of execution stops immediately after the throw statement; any subsequent statements are not executed.\" — lecture18\n\n---\n\n## 6. The `throws` Clause\n\nDeclares that a method may throw a checked exception — caller must handle it:\n\n```java\nstatic void throwOne() throws IllegalAccessException {\n    System.out.println(\"Inside throwOne.\");\n    throw new IllegalAccessException(\"demo\");\n}\n\npublic static void main(String args[]) {\n    try {\n        throwOne();\n    } catch (IllegalAccessException e) {\n        System.out.println(\"Caught: \" + e.getMessage());\n    }\n}\n```\n\n---\n\n## 7. The `finally` Block\n\nAlways executes whether or not an exception occurred. Used for guaranteed cleanup.\n\n```java\nstatic void methodB() {\n    try {\n        System.out.println(\"inside methodB\");\n        return;           // finally still runs before the method actually returns\n    } finally {\n        System.out.println(\"methodB's finally\");\n    }\n}\n```\n\n---\n\n## 8. Custom Exception Classes\n\n```java\n// Define\nclass MyException extends Exception {\n    private int detail;\n\n    MyException(int a) {\n        detail = a;\n    }\n\n    public String toString() {\n        return \"MyException[\" + detail + \"]\";\n    }\n}\n\n// Use\nstatic void compute(int a) throws MyException {\n    System.out.println(\"Called compute(\" + a + \")\");\n    if (a > 10)\n        throw new MyException(a);\n    System.out.println(\"Normal exit\");\n}\n\npublic static void main(String args[]) {\n    try {\n        compute(1);\n        compute(20);   // throws\n    } catch (MyException e) {\n        System.out.println(\"Caught: \" + e);\n    }\n}\n```\n\n---\n\n## 9. Chained Exceptions\n\nLink one exception to another to preserve cause information:\n\n```java\ntry {\n    loadFile(path);\n} catch (IOException e) {\n    throw new DataLoadException(\"Failed to load \" + path, e);  // chained\n}\n```\n\nTwo Throwable constructors support chaining:\n- `Throwable(Throwable causeExc)`\n- `Throwable(String msg, Throwable causeExc)`\n\n---\n\n## 10. Nested try Statements\n\n```java\ntry {\n    int a = args.length;\n    int b = 42 / a;\n    try {                    // nested try\n        if (a == 1)\n            a = a / (a - a);              // divide by zero\n        if (a == 2) {\n            int c[] = {1};\n            c[4] = 9;                     // array out of bounds\n        }\n    } catch (ArrayIndexOutOfBoundsException e) {\n        System.out.println(\"Array index out-of-bounds: \" + e);\n    }\n} catch (ArithmeticException e) {\n    System.out.println(\"Divide by 0: \" + e);\n}\n```\n",
+      "size": 5259
+    },
+    "wiki/04-exception-handling/pitfalls.md": {
+      "path": "wiki/04-exception-handling/pitfalls.md",
+      "folder": "wiki/04-exception-handling",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Exception Handling — Student Pitfalls\n\n---\n\n## Pitfall 1: Define Exception, Never Use It (Most Common)\n\n**What students do**:\n```java\n// Exception class correctly defined\npublic class UserAlreadyExistsException extends Exception { ... }\n\n// But in the registration method:\npublic void register(String username) {\n    if (users.containsKey(username)) {\n        System.out.println(\"User exists!\");  // should throw!\n        return;\n    }\n}\n```\n\n**Why this loses marks**: The assignment specifically tests exception handling. Printing and returning is not the same as throwing.\n\n**Fix**: Always follow the three-step rule — define, throw, catch:\n```java\npublic void register(String username) throws UserAlreadyExistsException {\n    if (users.containsKey(username)) {\n        throw new UserAlreadyExistsException(\"User \" + username + \" already exists.\");\n    }\n}\n\n// In the UI layer:\ntry {\n    system.register(username);\n} catch (UserAlreadyExistsException e) {\n    System.out.println(\"Registration failed: \" + e.getMessage());\n}\n```\n\n---\n\n## Pitfall 2: Empty Catch Block\n\n```java\ntry {\n    int n = Integer.parseInt(input);\n} catch (NumberFormatException e) {\n    // nothing here — silent failure\n}\n```\n\n**Problem**: Program continues silently with wrong state.  \n**Fix**: Always provide user feedback or re-throw:\n```java\ncatch (NumberFormatException e) {\n    System.out.println(\"Please enter a valid number.\");\n}\n```\n\n---\n\n## Pitfall 3: Catching `Exception` Too Broadly\n\n```java\ntry {\n    // 10 lines of code\n} catch (Exception e) {\n    System.out.println(\"Error.\");  // no useful info\n}\n```\n\n**Fix**: Catch the most specific exception type you can; provide meaningful messages.\n\n---\n\n## Pitfall 4: Catching Then Ignoring the Cause\n\n```java\ncatch (BookNotAvailableException e) {\n    System.out.println(\"Cannot borrow.\");  // message from e never shown\n}\n```\n\n**Fix**: Include `e.getMessage()` in the output to show the exception's message to the user.\n\n---\n\n## Pitfall 5: `finally` Block Misuse\n\n```java\nfinally {\n    return result;  // Bad! Suppresses exceptions\n}\n```\n\n`return` in `finally` swallows any exception from the `try` block. Use `finally` only for cleanup (close, release resources).\n\n---\n\n## Pitfall 6: Catching Before Handling Flow\n\nA common student pattern that loses input validation:\n```java\nScanner sc = new Scanner(System.in);\nint choice = sc.nextInt();  // crashes if user types \"abc\"\n```\n\n**Fix**: Use `sc.nextLine()` and parse manually, or check `sc.hasNextInt()` first:\n```java\nif (sc.hasNextInt()) {\n    int choice = sc.nextInt();\n} else {\n    System.out.println(\"Invalid input.\");\n    sc.next(); // consume the bad token\n}\n```\n",
+      "size": 2653
+    },
+    "wiki/05-abstract-interfaces/facts.md": {
+      "path": "wiki/05-abstract-interfaces/facts.md",
+      "folder": "wiki/05-abstract-interfaces",
+      "filename": "facts.md",
+      "title": "Abstract Classes and Interfaces",
+      "tags": [
+        "oop",
+        "abstract",
+        "interface",
+        "implements",
+        "polymorphism",
+        "enum"
+      ],
+      "layer": "wiki",
+      "status": "",
+      "source_lectures": [
+        "lecture21"
+      ],
+      "related": "",
+      "links": [
+        "wiki/03-inheritance-polymorphism/facts",
+        "wiki/05-abstract-interfaces/pitfalls",
+        "common-mistakes/README"
+      ],
+      "content": "# Abstract Classes and Interfaces — Facts\n\n**Source lectures**: lecture21 (Week 13)\n\n---\n\n## 1. Abstraction\n\n> \"Abstraction in Java is the process of showing only the required information to the user by hiding other details. By abstraction, the user will have the information on what the object does instead of how it does it.\" — lecture21\n\nIn Java, abstraction is achieved using **abstract classes** and **interfaces**.\n\n---\n\n## 2. Abstract Classes\n\n```java\npublic abstract class Shape {\n    public String shapeName;\n\n    public Shape() {}\n    public Shape(String shapeName) { this.shapeName = shapeName; }\n\n    // Abstract method — subclass MUST implement\n    public abstract double getArea();\n\n    // Non-abstract method — inherited as-is\n    public void showShape() {\n        System.out.println(\"The geometric shape is: \" + shapeName);\n    }\n}\n```\n\nRules:\n- Cannot be instantiated: `new Shape()` → compile error\n- Can have **both** abstract and non-abstract methods\n- Can have constructors (called via `super()` from subclass)\n- Constructors **cannot** be abstract\n- Static methods **cannot** be abstract\n- If a class has at least one abstract method → class must be declared `abstract`\n- Subclass must implement ALL abstract methods, or must itself be `abstract`\n\n---\n\n## 3. Subclassing an Abstract Class\n\n```java\npublic class Circle extends Shape {\n    public double radius;\n    public static final double PI = 3.14;\n\n    public Circle() {}\n    public Circle(String shapeName, double radius) {\n        super(shapeName);        // call abstract class constructor\n        this.radius = radius;\n    }\n\n    @Override\n    public double getArea() {\n        System.out.println(\"Circular area is: \" + PI * radius * radius);\n        return PI * radius * radius;\n    }\n}\n\npublic class Rectangle extends Shape {\n    public double width, length;\n\n    public Rectangle(String shapeName, double width, double length) {\n        super(shapeName);\n        this.width = width; this.length = length;\n    }\n\n    @Override\n    public double getArea() {\n        System.out.println(\"Rectangular area is: \" + width * length);\n        return width * length;\n    }\n}\n```\n\n> \"NOTE: A subclass that does not implement an abstract method of a parent class is itself an abstract class.\" — lecture21\n\n---\n\n## 4. Interfaces\n\n> \"Interface — looks much like a class, except all of its methods must be abstract and all of its data (if any) must be static final.\"\n\n```java\npublic interface Flyable {\n    int MAX_HEIGHT = 1000;    // implicitly public static final\n    void fly();               // implicitly public abstract\n}\n\npublic interface Swimmable {\n    int MAX_SPEED = 10;\n    void swim();\n}\n\n// A class can implement MULTIPLE interfaces\nclass Duck implements Flyable, Swimmable {\n    String name;\n    public Duck(String name) { this.name = name; }\n\n    @Override\n    public void fly() {\n        System.out.println(name + \" can fly up to \" + MAX_HEIGHT + \" meters.\");\n    }\n\n    @Override\n    public void swim() {\n        System.out.println(name + \" can swim at max \" + MAX_SPEED + \" km/h.\");\n    }\n}\n```\n\n> \"The Java compiler adds public and abstract keywords before interface methods. It adds public, static and final before data members.\" — lecture21\n\n---\n\n## 5. Interface Polymorphism\n\n```java\ninterface Animal { void makeSound(); }\n\nclass Dog implements Animal {\n    public void makeSound() { System.out.println(\"Dog is barking\"); }\n}\nclass Cat implements Animal {\n    public void makeSound() { System.out.println(\"Cat is meowing\"); }\n}\n\nAnimal dog = new Dog();\nAnimal cat = new Cat();\ndog.makeSound();   // → Dog is barking\ncat.makeSound();   // → Cat is meowing\n```\n\nUsing interface-type references for polymorphism:\n\n```java\nDrawable[] shapes = new Drawable[2];\nshapes[0] = new Circle();\nshapes[1] = new Square();\nfor (Drawable s : shapes) { s.draw(); }\n```\n\n---\n\n## 6. Abstract Class vs Interface — Comparison\n\n| | Abstract Class | Interface |\n|---|---|---|\n| Instantiation | Cannot | Cannot |\n| Methods | Abstract + non-abstract | All abstract (Java 7); default methods allowed (Java 8+) |\n| Instance fields | Yes | No (only `public static final` constants) |\n| Constructors | Yes | No |\n| Inheritance | Single (`extends`) | Multiple (`implements`) |\n| When to use | IS-A + shared state/code | CAN-DO behaviour across unrelated classes |\n\n> \"In Java, inheritance embodies the relationship of 'is a', while interface embodies the meaning of 'has a' aggregation.\" — lecture21\n\n> \"Create an abstract class when you want to provide data or methods that subclasses can inherit AND the subclasses will need to override some specific methods. Create an interface when you know what actions you want to include, but you want every user to define behavior separately.\" — lecture21\n\n---\n\n## 7. Practical Example — Area and Volume\n\n```java\ninterface Area {\n    double PI = 3.14;\n    double area();\n}\n\ninterface Volume {\n    double volume();\n}\n\nclass Circle implements Area {\n    public double area() { /* ... */ }\n}\n\nclass BOX implements Area, Volume {    // implements BOTH interfaces\n    public double area()   { /* ... */ }\n    public double volume() { /* ... */ }\n}\n```\n\n---\n\n## 8. Java 8 Default Methods\n\nAllow adding implemented methods to interfaces without breaking existing code:\n\n```java\ninterface Vehicle {\n    void start();\n\n    default void turnOff() {\n        System.out.println(\"Vehicle is turning off.\");\n    }\n}\n\nclass Car implements Vehicle {\n    public void start() { System.out.println(\"Car started.\"); }\n    // turnOff() inherited from interface — no need to override\n}\n```\n\n---\n\n## 9. Java 8 Static Methods in Interfaces\n\n```java\ninterface MathOperations {\n    static int add(int a, int b) { return a + b; }\n}\n\n// Call without creating an instance:\nint sum = MathOperations.add(5, 10);\n```\n\n---\n\n## 10. Design Principles (from lecture21)\n\n**Single Responsibility**: each abstract class should handle only one responsibility.  \n**Open-Closed**: open for extension, closed for modification — add new subclasses without changing the base.  \n**Liskov Substitution**: any subclass can replace the parent class without breaking the program.  \n**Dependency Inversion**: depend on abstractions, not concrete implementations.  \n**Interface Segregation**: don't force classes to implement methods they don't need — split large interfaces.\n\n> \"From a development perspective: prefer interfaces, because interfaces allow multiple inheritance.\" — lecture21\n",
+      "size": 6442
+    },
+    "wiki/05-abstract-interfaces/pitfalls.md": {
+      "path": "wiki/05-abstract-interfaces/pitfalls.md",
+      "folder": "wiki/05-abstract-interfaces",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Abstract Classes and Interfaces — Student Pitfalls\n\n---\n\n## Pitfall 1: Required Abstract Class Replaced With Regular Class\n\n**Assignment says**: \"Use an abstract class for User.\"  \n**Student does**: `public class User { ... }` (concrete, instantiable)\n\n**How markers detect this**: They look for `abstract` in the class declaration.  \n**Impact**: Significant marks lost for OOP design criterion.  \n**Fix**: `public abstract class User { ... }` and add at least one abstract method.\n\n---\n\n## Pitfall 2: Interface Defined but Variables Declared Using Concrete Type\n\n```java\n// Interface Borrowable is defined, but...\nFictionBook book = new FictionBook(\"1984\");  // loses polymorphism!\n\n// Should be:\nBorrowable book = new FictionBook(\"1984\");  // now polymorphic\n```\n\nAnd in service methods:\n```java\n// Anti-pattern:\npublic void processReturn(FictionBook book) { ... }\n\n// Better:\npublic void processReturn(Borrowable item) { ... }  // works for any Borrowable\n```\n\n---\n\n## Pitfall 3: Substituting Interface for Abstract Class\n\n**Context**: Assignment requires both an abstract class AND an interface.  \n**Student does**: Uses only interfaces, no abstract class.\n\n**Rule**: If the assignment says \"use an abstract class\", you need `abstract class`. Interfaces alone do not satisfy this requirement.\n\n---\n\n## Pitfall 4: Not Implementing All Interface Methods\n\n```java\npublic class Textbook extends Book implements Borrowable {\n    // Student forgets to implement returnItem()\n}\n// Result: compile error \"Textbook is not abstract and does not override abstract method\"\n```\n\n**Fix**: Use IDE's \"Implement Interface Methods\" feature, or ensure all interface methods have a body in the implementing class.\n\n---\n\n## Pitfall 5: Using String for Status/Priority (Should Be Enum)\n\n```java\n// Anti-pattern:\nprivate String status = \"IN_PROGRESS\";\nif (status.equals(\"COMPLETED\")) { ... }   // typo-prone, no IDE help\n\n// Better:\nprivate TaskStatus status = TaskStatus.IN_PROGRESS;\nif (status == TaskStatus.COMPLETED) { ... }  // compile-time safe\n```\n\n**Why enum is strongly preferred**: Type safety at compile time, no typos, better switch support, easier refactoring.\n\n---\n\n## Pitfall 6: Abstract Class With No Abstract Methods\n\n```java\npublic abstract class Vehicle {\n    private String brand;\n    // No abstract methods!\n}\n```\n\nWhile technically valid Java, this defeats the purpose. An abstract class should define at least one abstract method that subclasses must implement, otherwise a regular class would serve as well.\n\n---\n\n## Pitfall 7: Interface With Too Many Methods (Fat Interface)\n\n```java\npublic interface UserOperations {\n    void register(); void login(); void logout();\n    void borrowBook(); void returnBook(); void searchBook();\n    void adminAddBook(); void adminRemoveBook(); void viewReports();\n}\n```\n\n**Problem**: Every class implementing this must implement ALL methods, even irrelevant ones.  \n**Fix**: Split into smaller, focused interfaces (Interface Segregation Principle):\n- `Authenticatable` — `login()`, `logout()`\n- `Borrowable` — `borrowBook()`, `returnBook()`\n- `Manageable` — `addBook()`, `removeBook()`\n",
+      "size": 3129
+    },
+    "wiki/06-gui-basics/facts.md": {
+      "path": "wiki/06-gui-basics/facts.md",
+      "folder": "wiki/06-gui-basics",
+      "filename": "facts.md",
+      "title": "GUI Basics",
+      "tags": [
+        "gui",
+        "swing",
+        "jframe",
+        "layout"
+      ],
+      "layer": "wiki",
+      "status": "INCOMPLETE — source lectures not in uploaded materials",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# GUI Basics — Facts\n\n> ⚠️ **Note**: The lecture slides covering GUI content (Swing, JFrame, layout managers) were not part of the uploaded teaching materials. This file contains skeleton content pending slide upload.\n\n**Expected source lectures**: Lecture covering Swing, JFrame, JPanel, layout managers (likely Week 10–11 of the second half of the course)\n\n---\n\n## Topics to be populated from slides\n\n- Swing components: JFrame, JPanel, JButton, JLabel, JTextField\n- Layout managers: FlowLayout, BorderLayout, GridLayout\n- Colors and fonts\n- Image icons\n- JOptionPane dialogs\n\n---\n\n## How to populate\n\n1. Upload the GUI lecture PPT(s) to the `raw/` folder\n2. Extract slide content using the same pipeline as other topics\n3. Replace this file with distilled wiki content\n\n",
+      "size": 773
+    },
+    "wiki/06-gui-basics/pitfalls.md": {
+      "path": "wiki/06-gui-basics/pitfalls.md",
+      "folder": "wiki/06-gui-basics",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# GUI Basics — Student Pitfalls\n\n---\n\n## Pitfall 1: setVisible(true) Called Before Components Are Added\n\n```java\nframe.setVisible(true);       // Wrong — shown before content added\nframe.add(panel);             // panel may not appear\n```\n\n**Fix**: always call `setVisible(true)` last, after all components are added and layout is done.\n\n---\n\n## Pitfall 2: Forgetting EXIT_ON_CLOSE\n\n```java\nJFrame frame = new JFrame(\"App\");\n// Missing: frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n```\n\nWithout this, clicking the X button hides the window but the Java process keeps running.\n\n---\n\n## Pitfall 3: Building GUI Outside Event Dispatch Thread\n\nSwing is not thread-safe. GUI construction must happen on the EDT:\n```java\n// Wrong:\npublic static void main(String[] args) {\n    new MyFrame().setVisible(true);\n}\n\n// Correct:\npublic static void main(String[] args) {\n    SwingUtilities.invokeLater(() -> new MyFrame().setVisible(true));\n}\n```\n\n---\n\n## Pitfall 4: JLabel Background Not Showing\n\n```java\nJLabel label = new JLabel(\"Hello\");\nlabel.setBackground(Color.YELLOW);\n// Background still not visible!\n```\n\n**Fix**: JLabel is transparent by default. You must call `label.setOpaque(true)` first.\n\n---\n\n## Pitfall 5: Using null Layout (Absolute Positioning)\n\n```java\nframe.setLayout(null);\nbutton.setBounds(50, 100, 100, 30);  // hardcoded pixel position\n```\n\nThis breaks when the window is resized or run on a different screen resolution. Use a proper layout manager instead.\n\n---\n\n## Pitfall 6: frame.pack() vs frame.setSize()\n\n- `frame.pack()` — sizes the frame to fit its contents (preferred)\n- `frame.setSize(w, h)` — fixed size regardless of contents\n\nUse `pack()` when you want the window sized to its components. Use `setSize()` when you need a specific fixed size.\n",
+      "size": 1776
+    },
+    "wiki/07-event-driven/facts.md": {
+      "path": "wiki/07-event-driven/facts.md",
+      "folder": "wiki/07-event-driven",
+      "filename": "facts.md",
+      "title": "Event-Driven Programming",
+      "tags": [
+        "gui",
+        "events",
+        "actionlistener",
+        "inner-class"
+      ],
+      "layer": "wiki",
+      "status": "INCOMPLETE — source lectures not in uploaded materials",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Event-Driven Programming — Facts\n\n> ⚠️ **Note**: The event-driven programming lecture slides were not part of the uploaded teaching materials. This file is a placeholder pending slide upload.\n\n**Expected source lectures**: Lecture covering ActionListener, event handling, inner classes, anonymous classes, Timer\n\n---\n\n## Topics to be populated from slides\n\n- The event model: source, event object, listener\n- ActionListener and addActionListener()\n- Anonymous inner classes as listeners\n- Lambda expressions as listeners\n- MouseListener, KeyListener, WindowAdapter\n- Timer for animation\n\n---\n\n## How to populate\n\n1. Upload the event-driven lecture PPT(s) to the `raw/`  folder\n2. Extract and distil into this file\n\n",
+      "size": 717
+    },
+    "wiki/07-event-driven/pitfalls.md": {
+      "path": "wiki/07-event-driven/pitfalls.md",
+      "folder": "wiki/07-event-driven",
+      "filename": "pitfalls.md",
+      "title": "Pitfalls",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Event-Driven Programming — Student Pitfalls\n\n---\n\n## Pitfall 1: Forgetting to Register the Listener\n\n```java\nJButton btn = new JButton(\"Submit\");\nMyListener listener = new MyListener();\n// Missing: btn.addActionListener(listener);\n```\n\nThe button exists and is visible, but clicking it does nothing. Always verify `addXxxListener()` is called.\n\n---\n\n## Pitfall 2: Long-Running Code Inside actionPerformed\n\n```java\npublic void actionPerformed(ActionEvent e) {\n    // This freezes the UI for 5 seconds!\n    Thread.sleep(5000);\n    loadData();\n}\n```\n\n`actionPerformed` runs on the Event Dispatch Thread. Any long task blocks the entire GUI.  \n**Fix**: Use a `SwingWorker` for background tasks:\n```java\nnew SwingWorker<Void, Void>() {\n    protected Void doInBackground() { loadData(); return null; }\n    protected void done() { updateUI(); }\n}.execute();\n```\n\n---\n\n## Pitfall 3: Modifying GUI Components From a Non-EDT Thread\n\n```java\nnew Thread(() -> {\n    label.setText(\"Done!\");  // Wrong — not on EDT\n}).start();\n\n// Fix:\nnew Thread(() -> {\n    SwingUtilities.invokeLater(() -> label.setText(\"Done!\"));\n}).start();\n```\n\n---\n\n## Pitfall 4: Anonymous Class Cannot Access Non-Final Local Variables\n\n```java\npublic void setup() {\n    int count = 0;\n    btn.addActionListener(new ActionListener() {\n        public void actionPerformed(ActionEvent e) {\n            count++;  // Compile error! count must be effectively final\n        }\n    });\n}\n```\n\n**Fix**: Use an instance field instead of a local variable.\n\n---\n\n## Pitfall 5: Implementing WindowListener Directly (Too Many Methods)\n\n```java\n// Wrong approach — must implement all 7 methods\nclass MyWindowListener implements WindowListener {\n    public void windowOpened(WindowEvent e) {}\n    public void windowClosing(WindowEvent e) { System.exit(0); }\n    public void windowClosed(WindowEvent e) {}\n    public void windowIconified(WindowEvent e) {}\n    public void windowDeiconified(WindowEvent e) {}\n    public void windowActivated(WindowEvent e) {}\n    public void windowDeactivated(WindowEvent e) {}\n}\n\n// Better — use adapter, override only what you need\nframe.addWindowListener(new WindowAdapter() {\n    public void windowClosing(WindowEvent e) { System.exit(0); }\n});\n```\n\n---\n\n## Pitfall 6: Timer Not Stopped When Window Closes\n\n```java\nTimer timer = new Timer(100, e -> repaint());\ntimer.start();\n// Window closes but timer keeps running — memory/resource leak\n```\n\n**Fix**: Stop the timer in a `windowClosing` listener or when the component is removed.\n",
+      "size": 2513
+    },
+    "common-mistakes/README.md": {
+      "path": "common-mistakes/README.md",
+      "folder": "common-mistakes",
+      "filename": "README.md",
+      "title": "Common Student Mistakes",
+      "tags": [
+        "mistakes",
+        "marking",
+        "rubric"
+      ],
+      "layer": "rule",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Common Student Mistakes — From Marking Records\n\nSynthesised from assignment marking records across multiple academic years (international class Java programming course). Patterns represent recurring errors; no individual student or year is identified.\n\n---\n\n## Top Issues by Frequency and Impact\n\n| # | Error Pattern | Grade Impact | First observed | Still recurring |\n|---|---|---|---|---|\n| 1 | Insufficient code comments | −2 to −10 pts | Yes | Yes |\n| 2 | Filename does not match class name | −2 to −15 pts | Yes | Less now |\n| 3 | Program cannot compile (syntax errors, duplicate `main`) | 0 pts for task | Yes | Occasionally |\n| 4 | IS-A vs HAS-A confusion (wrong hierarchy design) | −5 to −15 pts | Yes | Less now |\n| 5 | All code in one `.java` file — no package structure | −5 to −10 pts | No | **Still common** |\n| 6 | Abstract class/interface not used (replaced with regular class) | −5 to −15 pts | No | **Still common** |\n| 7 | Interface declared but not used polymorphically | −5 pts | No | **Still common** |\n| 8 | Exception class defined but never thrown or caught | −5 to −15 pts | No | **Still common** |\n| 9 | Input validation missing — crashes on bad input | −5 to −10 pts | No | **Still common** |\n| 10 | String constants instead of `enum` for status/priority | −3 to −5 pts | No | **Still common** |\n\n---\n\n## Category 1 — Insufficient Comments\n\n**Evidence from marking records**: \"comment太少\" (−2 to −5); \"代码没有任何comment\" (−5 to −10); \"代码缺少必要的注释\"\n\n**Expectation**:\n- Class-level comment: what the class does\n- Method-level comment: purpose, parameters, return value\n- Inline comments for non-obvious logic\n\n```java\n/**\n * Represents a library book with borrowing state management.\n * Supports fiction and non-fiction subclasses.\n */\npublic abstract class Book {\n\n    /**\n     * Returns whether the book is currently available for borrowing.\n     * @return true if not borrowed, false otherwise\n     */\n    public abstract boolean isAvailable();\n}\n```\n\n---\n\n## Category 2 — Filename/Classname Mismatch\n\n**Evidence**: \"文件名与类名不一致\" — appeared frequently in early years, now less common.\n\n**Rule**: `public class Foo` **must** be in a file named `Foo.java`. Case-sensitive.\n\n---\n\n## Category 3 — Program Cannot Compile\n\n**Evidence from marking records**: \"语法错误 不能编译\"; \"程序有语法错误（main出现在两处...）\"\n\nCommon causes:\n- Multiple `public` classes in one file\n- Duplicate `main` methods (put two questions into one file)\n- Unmatched braces from copy-paste\n\n**Prevention**: always compile and run before submitting: `javac *.java && java Main`\n\n---\n\n## Category 4 — IS-A vs HAS-A Confusion\n\n**Evidence from marking records**: \"不应将水池定义为立方体\" (Pool should not be a Cube); \"不应将StatisticsCalculator定义为static\"\n\nThe Pool/Cube error appeared directly in marking: a student modelled a swimming pool as a subclass of Cube. A Pool HAS dimensions; it IS NOT a Cube.\n\n```java\n// WRONG — seen in student work\nclass Pool extends Cube { }\n\n// CORRECT\nclass Pool {\n    private double length, width, depth;\n    public double calculateVolume() { return length * width * depth; }\n    /** 1 cubic metre = 1000 litres (as required by assignment) */\n    public double calculateCapacityLitres() { return calculateVolume() * 1000; }\n}\n```\n\n**Test**: \"Is a [child] truly a type of [parent]?\" If not → use composition.\n\n---\n\n## Category 5 — All Code in One File / No Package Structure\n\n**Evidence from 2025 marking**: \"代码集中于单文件 — 所有类集中在一个 .java 文件（模型、UI、异常）\"；\"包结构命名不规范（拼写错误如 libar, task-manageer）\"\n\n**Expected minimum structure for an OOP project**:\n\n```\nsrc/\n  com/yourname/projectname/\n    model/          Book.java, User.java, BorrowRecord.java\n    exception/      BookNotAvailableException.java\n    service/        Library.java, BorrowService.java\n    ui/             Main.java\n```\n\nTop-scoring submissions in 2025 used: `exception/`, `interfacePkg/`, `model/`, `service/`, `Main.java`.\n\n---\n\n## Category 6 — Abstract Class/Interface Required but Not Used\n\n**Evidence from marking records**: \"没有按作业要求直接利用抽象类\"; \"代码没有明确的抽象类和接口的定义和使用\"; \"未使用接口或抽象类，所有逻辑放在实体类中\"\n\nWhen the assignment requires `abstract class` — markers look for the keyword. Replacing with a regular class loses the marks even if the rest of the code works.\n\n**Common fix pattern** (3-layer design seen in top submissions):\n```\nUser (abstract class)\n├── Reader extends User\n└── Administrator extends User\n\nBook (abstract class) implements Borrowable\n├── FictionBook extends Book\n└── Textbook extends Book\n```\n\n---\n\n## Category 7 — Interface Declared but Not Used Polymorphically\n\n**Evidence**: \"接口定义但未有效调用 — 定义了接口但没有在主逻辑中通过接口调用\"; \"应使用接口而非类名进行变量声明\"\n\n```java\n// WRONG — loses polymorphism\nFictionBook book = new FictionBook(\"1984\");\n\n// CORRECT — polymorphic via interface\nBorrowable item = new FictionBook(\"1984\");\n\n// CORRECT — polymorphic via abstract class\nBook book = new FictionBook(\"1984\");\n\n// CORRECT — in service/collection\nList<Book> library = new ArrayList<>();  // not List<FictionBook>\n```\n\nMarkers check: is the interface reference type actually used in method signatures and collections?\n\n---\n\n## Category 8 — Custom Exceptions Defined but Not Used\n\n**Evidence**: \"缺少对输入的验证和异常处理的逻辑\"; \"虽定义异常类但仅抛未捕\"; \"异常处理缺失或形式化\"\n\nThree-step rule — for EACH custom exception:\n1. **Define** the class (extends Exception or RuntimeException)\n2. **Throw** it when the condition occurs (`throw new BookNotAvailableException(...)`)\n3. **Catch** it in the UI/controller layer and give user feedback\n\n```java\n// Step 2 — in service layer\npublic void borrowBook(String isbn) throws BookNotAvailableException {\n    if (!book.isAvailable()) {\n        throw new BookNotAvailableException(\"Book '\" + isbn + \"' is not available.\");\n    }\n    book.setBorrowed(true);\n}\n\n// Step 3 — in UI layer\ntry {\n    library.borrowBook(isbn);\n    System.out.println(\"Borrowed successfully.\");\n} catch (BookNotAvailableException e) {\n    System.out.println(\"Error: \" + e.getMessage());\n}\n```\n\n---\n\n## Category 9 — Input Validation Missing\n\n**Evidence**: \"对用户名、密码、日期等无格式校验\"; \"代码中缺乏对用户输入的验证和错误处理\"\n\nAll user input should be validated before use. Common failing cases:\n- Empty username/password accepted during registration\n- `nextInt()` crashes when user types text\n- Negative values accepted for quantities that must be positive\n\n```java\npublic void setName(String name) {\n    if (name == null || name.isBlank()) {\n        throw new InvalidInputException(\"Name cannot be empty.\");\n    }\n    this.name = name;\n}\n```\n\n---\n\n## Category 10 — String Constants Instead of Enum\n\n**Evidence from 2025**: \"过度依赖字符串 — 状态与优先级使用字符串而非枚举\"\n\n```java\n// WRONG — error-prone, no IDE help\nprivate String status = \"IN_PROGRESS\";\nif (status.equals(\"COMPLETED\")) { ... }\n\n// CORRECT — compile-time safe\npublic enum TaskStatus { PENDING, IN_PROGRESS, COMPLETED, CANCELLED }\nprivate TaskStatus status = TaskStatus.IN_PROGRESS;\nif (status == TaskStatus.COMPLETED) { ... }\n```\n\n---\n\n## Positive Patterns From Top Submissions\n\nObserved in highest-scoring work (2023–2025):\n\n- **Package naming**: `com.studentname.projectname.model` — self-documenting\n- **Custom exceptions with meaning**: `MembershipExistsException`, `ItemUnavailableException` — not generic\n- **Interface trio**: `Borrowable`, `Searchable`, `Manageable` — small, focused interfaces\n- **Service layer separation**: `Library` (data) + `BorrowService` (operations) + `Main` (UI)\n- **PlantUML for class diagrams**: text-based, version-controllable\n- **`@Override` annotation**: always used when overriding\n- **Defensive setter validation**: validates before assigning\n",
+      "size": 7511
+    },
+    "curriculum/syllabus.md": {
+      "path": "curriculum/syllabus.md",
+      "folder": "curriculum",
+      "filename": "syllabus.md",
+      "title": "Curriculum Syllabus",
+      "tags": [
+        "curriculum",
+        "schedule",
+        "assessment"
+      ],
+      "layer": "meta",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Java OOP — Curriculum Syllabus\n\n**Scope**: OOP-focused content (Week 5 onwards).  \nWeeks 1–4: variables, selection, loops, methods — not in this wiki.\n\n---\n\n## OOP Learning Sequence (from actual lectures)\n\n| Week | Lecture | Actual Topic | Wiki File |\n|---|---|---|---|\n| 5 | lecture11 | Class, Object and Method (Part 1) — classes, objects, instance variables | `wiki/01-objects-classes/` |\n| 5 | lecture12 | Class, Object and Method (Part 2) — static members, instance methods | `wiki/01-objects-classes/` |\n| 6 | lecture13 | Class, Object and Method (Part 3) — constructors, overloading, exercises | `wiki/01-objects-classes/` |\n| 7 | lecture14 | String class, DecimalFormat, wrapper classes, StringTokenizer | *(not yet in wiki)* |\n| 8 | lecture15 | UML class diagrams, program design, object interaction | `wiki/02-thinking-in-objects/` |\n| 9 | lecture16 | Array (I) — not OOP focus | *(out of scope)* |\n| 9 | lecture17 | Array (II) — not OOP focus | *(out of scope)* |\n| 10 | lecture18 | Exception Handling | `wiki/04-exception-handling/` |\n| 10 | lecture19 | Advanced OOP (I) — Encapsulation, access modifiers, `this` reference | `wiki/01-objects-classes/` |\n| 11 | lecture20 | Advanced OOP (II) — Inheritance, super, overriding | `wiki/03-inheritance-polymorphism/` |\n| 13 | lecture21 | Advanced OOP (III) — Abstract classes and interfaces | `wiki/05-abstract-interfaces/` |\n| 14 | lecture22 | Advanced OOP (IV) — Association and Dependency | `wiki/02-thinking-in-objects/` |\n| 14 | lecture23 | Advanced OOP (V) — Polymorphism | `wiki/03-inheritance-polymorphism/` |\n| — | *(not uploaded)* | GUI Basics (Swing, JFrame, layout) | `wiki/06-gui-basics/` ⚠️ incomplete |\n| — | *(not uploaded)* | Event-Driven Programming | `wiki/07-event-driven/` ⚠️ incomplete |\n\n---\n\n## Assessment Structure\n\n### Assignments\n\n| Assignment | Content Focus | OOP Elements Required |\n|---|---|---|\n| Assignment 1 | Numerical methods (Newton-Raphson, Gaussian elimination) | Pre-OOP — not in this wiki |\n| Assignment 2 | OOP project (library / task management / game characters / e-commerce / social network) | Abstract class, interface, inheritance, polymorphism, exception handling, documentation |\n| Assignment 3 (2022 only) | Geometric shapes | Abstract base class, interface for perimeter |\n\n### Assignment 2 Project Themes (by year)\n\n| Year | Group 1 | Group 2 | Group 3 |\n|---|---|---|---|\n| 2022 | Geometric shapes + calculator | — | — |\n| 2023 | Game character system | E-commerce platform | Social network platform |\n| 2024/25 | Library management system | Task management system | — |\n\n### Assessment Rubric (2025)\n\n| Criterion | Weight | What markers look for |\n|---|---|---|\n| Code quality and comments | 30% | Naming conventions, package structure, comment coverage |\n| Correctness and robustness | 30% | All features work, input validation, exception handling |\n| OOP design | 20% | Abstract class, interface, inheritance, polymorphism in practice |\n| Written report | 20% | UML class diagram, description, screenshots, reflection |\n\n---\n\n## OOP Competency Progression\n\n```\nWeek 5–6  ✓  Can define a class with fields, constructor, getter/setter\nWeek 8    ✓  Can design a class hierarchy; uses UML to model relationships\nWeek 10   ✓  Understands encapsulation; can define and throw custom exceptions\nWeek 11   ✓  Can design inheritance hierarchy; knows IS-A vs HAS-A\nWeek 13   ✓  Can design with abstract classes AND interfaces\nWeek 14   ✓  Understands dynamic binding; uses polymorphism in practice\nWeek 14+  ✓  Can build complete multi-class OOP project with exception handling and documentation\n```\n",
+      "size": 3604
+    },
+    "exercises/README.md": {
+      "path": "exercises/README.md",
+      "folder": "exercises",
+      "filename": "README.md",
+      "title": "Readme",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Exercises — OOP Assignment Design\n\nThis folder documents the structure and recurring patterns of OOP assignments used in the course.  \nSpecific student work is not reproduced here. This is a design reference for assignment creation and rubric alignment.\n\n---\n\n## Assignment 2 — OOP Project (Core Assignment)\n\n**Purpose**: Demonstrate mastery of the full OOP design cycle.  \n**Typical weight**: 30–40% of course grade.\n\n### Minimum Required OOP Elements\n\nEvery Assignment 2 submission must include:\n\n| Element | Requirement | Marker check |\n|---|---|---|\n| Abstract class | At least 1, with at least 1 abstract method | `abstract class` keyword present |\n| Interface | At least 1, implemented by ≥ 2 classes | `interface` + `implements` |\n| Inheritance | At least 2-level hierarchy | `extends` with meaningful IS-A |\n| Polymorphism | Base type used in collections or method params | `List<AbstractType>` |\n| Custom exceptions | At least 2, thrown AND caught | `throw` + `catch` in flow |\n| Input validation | All user inputs validated | `if` + throw or loop |\n| Package structure | At least model/, exception/, ui/ | Directory layout |\n| Documentation | UML diagram + running screenshot | In written report |\n\n### Project Themes Used Across Years\n\n| Year | Group | Theme | Key Classes |\n|---|---|---|---|\n| 2022 | All | Geometric shapes + calculator | Shape (abstract), Circle, Rectangle, Hexagon |\n| 2023 | 1 | Game character system | Character, Weapon, Skill, Equipment, Task |\n| 2023 | 2 | E-commerce platform | Product, User, Cart, Order, Payment |\n| 2023 | 3 | Social network platform | User, Post, Comment, Message, Like |\n| 2024/25 | 1 | Library management system | Book, User, BorrowRecord, Library |\n| 2024/25 | 2 | Task management system | Task, User, TaskManager |\n\n---\n\n## Assignment 1 — Numerical Methods (Pre-OOP)\n\n**Note**: Not in scope for this OOP wiki.  \nTopics covered: Newton-Raphson iteration, Gaussian elimination.  \nThese appear in Weeks 1–4 and test pre-OOP programming fundamentals.\n\n---\n\n## Rubric Reference (2025 version)\n\n```\nCode Quality and Comments      30%\n  - Naming conventions (packages, classes, methods, variables)\n  - Package structure (model / exception / service / ui)\n  - Comment density and quality (class-level, method-level)\n  - Code readability\n\nProgram Correctness and Robustness  40%\n  - All required features implemented and working\n  - Input validation covers edge cases\n  - Custom exceptions thrown and caught appropriately\n  - Program does not crash on unexpected input\n\nOOP Design                     20%\n  - Abstract class correctly used\n  - Interface correctly used (not just defined)\n  - Inheritance hierarchy makes semantic sense (IS-A)\n  - Polymorphism demonstrated in practice\n\nWritten Report                 20%\n  - UML class diagram (required)\n  - System description and design rationale\n  - Running screenshots or console output\n  - Reflection / problems encountered\n```\n\n---\n\n## Common Assignment Topics Over Time\n\nThe following design patterns appear repeatedly across assignment themes. Students who master these patterns can adapt to any theme:\n\n### Pattern 1: User + Admin Hierarchy\n```\nUser (abstract)\n├── Reader / BasicUser\n└── Administrator\n```\n\n### Pattern 2: Item with Borrowable Behaviour\n```\nItem (abstract) implements Borrowable\n├── FictionBook / WorkTask / Product\n└── Textbook / UrgentTask / DigitalProduct\n```\n\n### Pattern 3: Manager / Service Class\n```\nLibrary / TaskManager / ShoppingCart\n├── Manages a List<Item>\n├── Manages a List<User>\n└── Operations: add, remove, search, borrow/return\n```\n\n### Pattern 4: Custom Exception Set\n```\n[Domain]NotFoundException           extends Exception\n[User]AlreadyExistsException        extends Exception\nInvalid[Field]Exception             extends RuntimeException\nMax[Limit]ExceededException         extends Exception\n```\n",
+      "size": 3842
+    },
+    "labs/README.md": {
+      "path": "labs/README.md",
+      "folder": "labs",
+      "filename": "README.md",
+      "title": "Readme",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Labs — Overview\n\nWeekly 2-hour lab sessions, Week 6 to Week 15.  \nEach week includes an exercise sheet (`实验室练习`) and a reference answer sheet (`参考答案`).\n\n---\n\n## Lab Topics by Week\n\n| Week | Topic | Key Skills Practised |\n|---|---|---|\n| Week 6 | Objects and Classes | Define class, constructor, encapsulation, access modifiers |\n| Week 7 | Strings and Text I/O | String methods, StringBuilder, file reading/writing |\n| Week 8 | Thinking in Objects | Object composition, class design, this reference |\n| Week 9 | Inheritance | extends, super, @Override, polymorphism, ArrayList |\n| Week 10 | GUI Basics | JFrame, JPanel, layout managers, labels, buttons |\n| Week 11 | Exception Handling | try-catch, custom exceptions, input validation |\n| Week 12 | Abstract Classes and Interfaces | abstract, implements, interface design |\n| Week 13 | Graphics | Graphics class, drawLine, drawRect, drawOval, drawString |\n| Week 14 | Event-Driven Programming | ActionListener, inner class handlers, button events |\n| Week 15 | GUI Applications | Complete GUI with multiple components, event handling |\n\n---\n\n## Lab Exercise Structure\n\nEach lab exercise typically:\n1. Provides a class diagram or specification\n2. Asks students to implement one or more classes\n3. Provides a `Main` class for testing\n4. Includes extension tasks for faster students\n\nReference answers demonstrate:\n- Correct encapsulation patterns\n- Recommended naming conventions\n- Comment placement and style\n- Idiomatic Java usage\n\n---\n\n## Tips for Using Labs in This Wiki\n\n- Labs are the primary source of **worked examples** for each topic\n- When a student asks \"how do I implement X?\", the lab reference answers provide authoritative, classroom-tested code\n- Lab questions often reappear in adapted form in assignments and exams\n",
+      "size": 1784
+    },
+    "examples/library-management-skeleton.md": {
+      "path": "examples/library-management-skeleton.md",
+      "folder": "examples",
+      "filename": "library-management-skeleton.md",
+      "title": "Library Management Skeleton",
+      "tags": [],
+      "layer": "",
+      "status": "",
+      "source_lectures": [],
+      "related": [],
+      "links": [],
+      "content": "# Example: Library Management System\n\nThis is a structural skeleton illustrating best-practice patterns from high-scoring student submissions.  \nIt demonstrates: abstract class, interface, inheritance, polymorphism, custom exceptions, package structure.\n\n---\n\n## Package Structure\n\n```\ncom/example/library/\n├── exception/\n│   ├── BookNotAvailableException.java\n│   ├── UserAlreadyExistsException.java\n│   ├── InvalidCredentialException.java\n│   └── MaxBorrowLimitExceededException.java\n├── model/\n│   ├── Book.java                  (abstract class)\n│   ├── FictionBook.java           (extends Book, implements Borrowable)\n│   ├── Textbook.java              (extends Book, implements Borrowable)\n│   ├── User.java                  (abstract class)\n│   ├── Reader.java                (extends User)\n│   ├── Administrator.java         (extends User)\n│   └── BorrowRecord.java\n├── interfaces/\n│   ├── Borrowable.java\n│   ├── Searchable.java\n│   └── Manageable.java\n├── service/\n│   └── Library.java\n└── ui/\n    └── Main.java\n```\n\n---\n\n## Key Class Skeletons\n\n### Book.java (abstract class)\n\n```java\npackage com.example.library.model;\n\n/**\n * Abstract base class for all library items.\n * Subclasses must define how to display item information.\n */\npublic abstract class Book {\n    private String isbn;\n    private String title;\n    private String author;\n\n    public Book(String isbn, String title, String author) {\n        this.isbn = isbn;\n        this.title = title;\n        this.author = author;\n    }\n\n    /** Displays full item information (must be implemented by subclass). */\n    public abstract void displayInfo();\n\n    // Getters\n    public String getIsbn()   { return isbn; }\n    public String getTitle()  { return title; }\n    public String getAuthor() { return author; }\n}\n```\n\n---\n\n### Borrowable.java (interface)\n\n```java\npackage com.example.library.interfaces;\n\n/**\n * Defines behaviour for items that can be borrowed and returned.\n */\npublic interface Borrowable {\n    boolean isAvailable();\n    void borrow(String userId);\n    void returnItem();\n\n    default String getAvailabilityStatus() {\n        return isAvailable() ? \"Available\" : \"Borrowed\";\n    }\n}\n```\n\n---\n\n### FictionBook.java (concrete class)\n\n```java\npackage com.example.library.model;\n\nimport com.example.library.interfaces.Borrowable;\nimport com.example.library.interfaces.Searchable;\n\n/**\n * Represents a fiction book. Can be borrowed and searched by title/author.\n */\npublic class FictionBook extends Book implements Borrowable, Searchable {\n    private boolean borrowed = false;\n    private String borrowedBy = null;\n\n    public FictionBook(String isbn, String title, String author) {\n        super(isbn, title, author);\n    }\n\n    @Override\n    public void displayInfo() {\n        System.out.println(\"[Fiction] \" + getTitle() + \" by \" + getAuthor()\n                           + \" — \" + getAvailabilityStatus());\n    }\n\n    @Override public boolean isAvailable() { return !borrowed; }\n\n    @Override\n    public void borrow(String userId) {\n        this.borrowed = true;\n        this.borrowedBy = userId;\n    }\n\n    @Override\n    public void returnItem() {\n        this.borrowed = false;\n        this.borrowedBy = null;\n    }\n\n    @Override\n    public boolean matchesQuery(String query) {\n        String q = query.toLowerCase();\n        return getTitle().toLowerCase().contains(q)\n               || getAuthor().toLowerCase().contains(q)\n               || getIsbn().contains(q);\n    }\n}\n```\n\n---\n\n### BookNotAvailableException.java\n\n```java\npackage com.example.library.exception;\n\n/**\n * Thrown when a user attempts to borrow a book that is not available.\n */\npublic class BookNotAvailableException extends Exception {\n    public BookNotAvailableException(String message) {\n        super(message);\n    }\n}\n```\n\n---\n\n### Library.java (service class)\n\n```java\npackage com.example.library.service;\n\nimport com.example.library.exception.*;\nimport com.example.library.interfaces.Borrowable;\nimport com.example.library.model.*;\nimport java.util.*;\n\n/**\n * Core library service: manages books and borrow operations.\n */\npublic class Library {\n    private Map<String, Book> bookCatalog = new HashMap<>();\n    private Map<String, User> users = new HashMap<>();\n\n    public void addBook(Book book) {\n        bookCatalog.put(book.getIsbn(), book);\n    }\n\n    /**\n     * Borrows a book for a given user.\n     * @throws BookNotAvailableException if the book is already borrowed\n     * @throws InvalidCredentialException if the user does not exist\n     */\n    public void borrowBook(String isbn, String userId)\n            throws BookNotAvailableException, InvalidCredentialException {\n        Book book = bookCatalog.get(isbn);\n        if (book == null) throw new InvalidCredentialException(\"Book not found: \" + isbn);\n        if (!(book instanceof Borrowable)) throw new BookNotAvailableException(\"Not borrowable.\");\n\n        Borrowable borrowable = (Borrowable) book;\n        if (!borrowable.isAvailable()) {\n            throw new BookNotAvailableException(\"Book '\" + book.getTitle() + \"' is currently borrowed.\");\n        }\n        borrowable.borrow(userId);\n    }\n}\n```\n\n---\n\n## Design Principles Demonstrated\n\n1. **Abstract class `Book`**: defines shared state (isbn, title, author) and enforces `displayInfo()`\n2. **Interface `Borrowable`**: a cross-cutting CAN-DO behaviour not tied to the class hierarchy\n3. **Polymorphism in service**: `Library` stores `Map<String, Book>` — works with any Book subtype\n4. **Custom exceptions**: thrown and caught, not just defined\n5. **Package separation**: model, exception, service, ui have distinct responsibilities\n",
+      "size": 5629
+    }
+  }
+}

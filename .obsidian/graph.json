@@ -1,0 +1,31 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    { "query": "path:wiki/01", "color": { "a": 1, "rgb": 6004479 } },
+    { "query": "path:wiki/02", "color": { "a": 1, "rgb": 4128592 } },
+    { "query": "path:wiki/03", "color": { "a": 1, "rgb": 15762494 } },
+    { "query": "path:wiki/04", "color": { "a": 1, "rgb": 16209225 } },
+    { "query": "path:wiki/05", "color": { "a": 1, "rgb": 11636478 } },
+    { "query": "path:wiki/06", "color": { "a": 1, "rgb": 3789651 } },
+    { "query": "path:wiki/07", "color": { "a": 1, "rgb": 16688727 } },
+    { "query": "path:common-mistakes", "color": { "a": 1, "rgb": 15242579 } }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.5,
+  "repelStrength": 14,
+  "linkStrength": 1,
+  "linkDistance": 200,
+  "scale": 1,
+  "close": false
+}

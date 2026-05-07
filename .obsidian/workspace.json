@@ -1,0 +1,51 @@
+{
+  "main": {
+    "id": "main-split",
+    "type": "split",
+    "children": [
+      {
+        "id": "main-content",
+        "type": "leaf",
+        "state": {
+          "type": "markdown",
+          "state": { "file": "NAVIGATOR.md", "mode": "preview" }
+        }
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "left-sidebar",
+    "type": "split",
+    "children": [
+      {
+        "id": "file-explorer",
+        "type": "leaf",
+        "state": { "type": "file-explorer", "state": { "sortOrder": "alphabetical" } }
+      }
+    ],
+    "direction": "horizontal",
+    "width": 240
+  },
+  "right": {
+    "id": "right-sidebar",
+    "type": "split",
+    "children": [
+      {
+        "id": "graph-view",
+        "type": "leaf",
+        "state": { "type": "graph", "state": {} }
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "active": "main-content",
+  "lastOpenFiles": [
+    "NAVIGATOR.md",
+    "wiki/03-inheritance-polymorphism/facts.md",
+    "wiki/05-abstract-interfaces/facts.md",
+    "wiki/04-exception-handling/facts.md",
+    "common-mistakes/README.md"
+  ]
+}

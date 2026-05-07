@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java OOP — LLM Wiki</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117;--bg-2:#161c24;--bg-3:#1e2730;
+  --border:#2a3441;--border-2:#374454;
+  --text:#d4dbe8;--text-2:#8fa0b5;--text-3:#4d6070;
+  --amber:#e8a953;--amber-l:#f5c97a;
+  --blue:#5da7f5;--green:#4caf87;--red:#e06c75;--purple:#b18cde;
+  --panel-w:295px;--hdr-h:52px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);
+  font-family:'Source Serif 4',Georgia,serif;font-size:14px;
+  display:grid;grid-template-rows:var(--hdr-h) 1fr}
+
+/* HEADER */
+header{background:var(--bg-2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 18px;gap:14px;z-index:20}
+.logo{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;
+  color:var(--amber);white-space:nowrap;letter-spacing:-.3px}
+.logo em{color:var(--text-2);font-style:normal;font-weight:600}
+.pill{font-family:'JetBrains Mono',monospace;font-size:10px;
+  padding:2px 8px;border-radius:12px;border:1px solid var(--border-2);color:var(--text-2)}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.hdr-btn{font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:5px 11px;border-radius:5px;border:1px solid var(--border-2);
+  background:none;color:var(--text-2);cursor:pointer;transition:.15s;
+  text-decoration:none;display:flex;align-items:center;gap:4px}
+.hdr-btn:hover{border-color:var(--amber);color:var(--amber)}
+
+/* MAIN */
+main{display:grid;grid-template-columns:var(--panel-w) 1fr var(--panel-w);overflow:hidden}
+
+/* LEFT PANEL */
+.panel-left{background:var(--bg-2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden}
+.panel-hdr{padding:10px 14px 8px;font-family:'JetBrains Mono',monospace;
+  font-size:9px;text-transform:uppercase;letter-spacing:1.8px;color:var(--text-3);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.search-wrap{padding:7px 10px;border-bottom:1px solid var(--border)}
+.search-input{width:100%;background:var(--bg-3);border:1px solid var(--border);
+  border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--text);outline:none;transition:.15s}
+.search-input::placeholder{color:var(--text-3)}
+.search-input:focus{border-color:var(--amber)}
+.file-tree{overflow-y:auto;flex:1;padding:2px 0}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:2px}
+.folder-hdr{display:flex;align-items:center;gap:6px;padding:6px 14px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-2);
+  cursor:pointer;transition:background .12s;border-left:2px solid transparent}
+.folder-hdr:hover{background:var(--bg-3)}
+.folder-arrow{font-size:8px;transition:transform .15s;display:inline-block}
+.folder.collapsed .folder-arrow{transform:rotate(-90deg)}
+.folder-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.folder-files{overflow:hidden;transition:max-height .2s}
+.folder.collapsed .folder-files{max-height:0!important}
+.file-item{display:flex;align-items:center;gap:6px;padding:4px 14px 4px 28px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-2);
+  cursor:pointer;transition:background .12s;border-left:2px solid transparent}
+.file-item:hover{background:var(--bg-3);color:var(--text)}
+.file-item.active{border-left-color:var(--amber);background:var(--bg-3);color:var(--amber)}
+.file-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-badge{font-size:8px;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.badge-facts{background:#1a2e1a;color:#4caf87;border:1px solid #2a4a2a}
+.badge-pitfalls{background:#2e1a1a;color:#e06c75;border:1px solid #4a2a2a}
+.badge-meta{background:#1a1a2e;color:#5da7f5;border:1px solid #2a2a4a}
+.badge-warn{background:#2a1e0d;color:#e8a953;border:1px solid #4a3510}
+
+/* CENTER */
+.panel-center{position:relative;background:var(--bg);overflow:hidden}
+#graph-svg{width:100%;height:100%}
+.graph-lbl{position:absolute;top:12px;left:12px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  text-transform:uppercase;letter-spacing:1.5px;color:var(--text-3);pointer-events:none}
+.graph-legend{position:absolute;bottom:12px;left:12px;
+  display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.gl-item{display:flex;align-items:center;gap:5px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-2)}
+.gl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.graph-hint{position:absolute;bottom:12px;right:12px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  color:var(--text-3);text-align:right;pointer-events:none}
+.tooltip{position:absolute;background:var(--bg-2);border:1px solid var(--border-2);
+  border-radius:6px;padding:8px 12px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--text);pointer-events:none;
+  opacity:0;transition:opacity .15s;z-index:50;max-width:240px;line-height:1.5}
+
+/* RIGHT PANEL */
+.panel-right{background:var(--bg-2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden}
+.content-hdr{padding:10px 16px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
+.content-path{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);margin-bottom:4px}
+.content-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;
+  color:var(--text);line-height:1.25}
+.content-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.meta-tag{font-family:'JetBrains Mono',monospace;font-size:9px;
+  padding:1px 6px;border-radius:3px;background:var(--bg-3);
+  color:var(--text-2);border:1px solid var(--border)}
+.content-actions{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.action-btn{font-family:'JetBrains Mono',monospace;font-size:9px;
+  padding:3px 9px;border-radius:4px;border:1px solid var(--border-2);
+  background:none;color:var(--text-2);cursor:pointer;transition:.15s;text-decoration:none}
+.action-btn:hover{border-color:var(--amber);color:var(--amber)}
+.content-body{flex:1;overflow-y:auto;padding:14px 16px}
+
+/* MARKDOWN */
+.md h1{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;
+  color:var(--text);margin:0 0 10px;line-height:1.2}
+.md h2{font-family:'Playfair Display',serif;font-size:13px;font-weight:600;
+  color:var(--amber);margin:18px 0 7px;border-bottom:1px solid var(--border);padding-bottom:3px}
+.md h3{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--blue);margin:12px 0 5px}
+.md p{color:var(--text-2);line-height:1.7;margin:0 0 9px;font-size:13px}
+.md code{font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  background:var(--bg-3);padding:1px 5px;border-radius:3px;color:var(--amber-l)}
+.md pre{background:var(--bg);border:1px solid var(--border);border-radius:6px;
+  padding:10px 12px;overflow-x:auto;margin:7px 0 11px}
+.md pre code{background:none;padding:0;color:var(--text);font-size:10.5px;line-height:1.6}
+.md blockquote{border-left:3px solid var(--amber);padding:3px 12px;margin:7px 0 9px;
+  color:var(--text-2);font-style:italic;font-size:12.5px}
+.md ul,.md ol{margin:5px 0 9px 16px;color:var(--text-2);font-size:13px;line-height:1.7}
+.md table{width:100%;border-collapse:collapse;font-size:11.5px;margin:7px 0 11px}
+.md th{background:var(--bg-3);color:var(--text);
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;
+  letter-spacing:.4px;padding:5px 9px;border:1px solid var(--border);text-align:left}
+.md td{padding:4px 9px;border:1px solid var(--border);color:var(--text-2);vertical-align:top}
+.md tr:hover td{background:var(--bg-3)}
+.md hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.md a{color:var(--blue);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.wiki-a{color:var(--amber);cursor:pointer;font-style:italic}
+.wiki-a:hover{text-decoration:underline}
+.status-warn{background:#2a1e0d;border:1px solid #4a3510;border-radius:5px;
+  padding:7px 12px;margin-bottom:9px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--amber)}
+
+/* WELCOME */
+.welcome{padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.welcome-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--text)}
+.welcome-body{color:var(--text-2);font-size:13px;line-height:1.7}
+.welcome-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wcard{background:var(--bg-3);border:1px solid var(--border);border-radius:6px;padding:9px 11px}
+.wcard-t{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--amber);
+  margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.wcard-b{font-size:11px;color:var(--text-2);line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Java OOP <em>LLM Wiki</em></div>
+  <span class="pill" id="pill-files">— files</span>
+  <span class="pill" id="pill-topics">— topics</span>
+  <span class="pill">multi-year marking data</span>
+  <div class="hdr-right">
+    <a class="hdr-btn" id="obsidian-btn" href="obsidian://open?vault=java-oop-wiki-v3">🔮 Obsidian</a>
+    <a class="hdr-btn" id="github-btn" href="#" target="_blank" rel="noopener">⭐ GitHub</a>
+  </div>
+</header>
+
+<main>
+  <div class="panel-left">
+    <div class="panel-hdr">
+      <span>Wiki Files</span>
+      <span id="file-count" style="color:var(--text-3)">—</span>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" id="search" placeholder="Search files…" autocomplete="off">
+    </div>
+    <div class="file-tree" id="file-tree"></div>
+  </div>
+
+  <div class="panel-center">
+    <div class="graph-lbl">Concept Graph — click a node to read its wiki</div>
+    <svg id="graph-svg"></svg>
+    <div class="graph-legend" id="graph-legend"></div>
+    <div class="graph-hint">Drag to arrange · Scroll to zoom</div>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <div class="panel-right">
+    <div id="content-area">
+      <div class="welcome">
+        <div class="welcome-title">Java OOP LLM Wiki</div>
+        <div class="welcome-body">
+          Distilled from real lecture slides (lecture11–lecture23) and
+          multi-year assignment marking records. Select a file in the tree
+          or click a graph node to start reading.
+        </div>
+        <div class="welcome-grid">
+          <div class="wcard"><div class="wcard-t">📄 facts.md</div>
+            <div class="wcard-b">Atomic knowledge distilled from actual slide content</div></div>
+          <div class="wcard"><div class="wcard-t">⚠️ pitfalls.md</div>
+            <div class="wcard-b">Real marking-record error patterns</div></div>
+          <div class="wcard"><div class="wcard-t">🗺 Common Mistakes</div>
+            <div class="wcard-b">Cross-topic errors with marking evidence</div></div>
+          <div class="wcard"><div class="wcard-t">🔮 Obsidian</div>
+            <div class="wcard-b">Clone + open as vault for local graph nav</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const GITHUB_REPO = 'aussie-bzhang/java-oop-wiki';
+const GITHUB_BRANCH = 'main';
+
+const FOLDER_META = {
+  'wiki/01-objects-classes':            { color:'#58a6ff', label:'01 Objects & Classes' },
+  'wiki/02-thinking-in-objects':        { color:'#3fb950', label:'02 Thinking in Objects' },
+  'wiki/03-inheritance-polymorphism':   { color:'#f0883e', label:'03 Inheritance & Polymorphism' },
+  'wiki/04-exception-handling':         { color:'#f85149', label:'04 Exception Handling' },
+  'wiki/05-abstract-interfaces':        { color:'#bc8cff', label:'05 Abstract & Interfaces' },
+  'wiki/06-gui-basics':                 { color:'#39d353', label:'06 GUI Basics' },
+  'wiki/07-event-driven':               { color:'#ffa657', label:'07 Event-Driven' },
+  'common-mistakes':                    { color:'#e8a953', label:'Common Mistakes' },
+  'curriculum':                         { color:'#5da7f5', label:'Curriculum' },
+  'exercises':                          { color:'#5da7f5', label:'Exercises' },
+  'labs':                               { color:'#5da7f5', label:'Labs' },
+  'examples':                           { color:'#5da7f5', label:'Examples' },
+  'ontology':                           { color:'#b18cde', label:'Ontology' },
+};
+
+const TOPIC_NODES = [
+  {id:'t01',label:'01\nObjects &\nClasses',      color:'#58a6ff',folder:'wiki/01-objects-classes',size:21},
+  {id:'t02',label:'02\nThinking in\nObjects',    color:'#3fb950',folder:'wiki/02-thinking-in-objects',size:16},
+  {id:'t03',label:'03\nInheritance &\nPolymorphism',color:'#f0883e',folder:'wiki/03-inheritance-polymorphism',size:23},
+  {id:'t04',label:'04\nException\nHandling',     color:'#f85149',folder:'wiki/04-exception-handling',size:18},
+  {id:'t05',label:'05\nAbstract &\nInterfaces',  color:'#bc8cff',folder:'wiki/05-abstract-interfaces',size:23},
+  {id:'t06',label:'06\nGUI Basics',              color:'#39d353',folder:'wiki/06-gui-basics',size:14},
+  {id:'t07',label:'07\nEvent-Driven',            color:'#ffa657',folder:'wiki/07-event-driven',size:14},
+  {id:'cm', label:'Common\nMistakes',            color:'#e8a953',folder:'common-mistakes',size:16},
+];
+
+const GRAPH_LINKS = [
+  {source:'t01',target:'t02',w:.6},{source:'t01',target:'t03',w:.5},
+  {source:'t02',target:'t03',w:.7},{source:'t03',target:'t05',w:.9},
+  {source:'t04',target:'t05',w:.5},{source:'t01',target:'t04',w:.4},
+  {source:'t05',target:'t03',w:.4},{source:'t06',target:'t07',w:.9},
+  {source:'t01',target:'t06',w:.3},
+  ...TOPIC_NODES.map(n=>({source:n.id,target:'cm',w:.15})),
+];
+
+let INDEX=null, activeFile=null;
+
+async function loadIndex(){
+  try{
+    const r=await fetch('wiki-index.json');
+    INDEX=await r.json();
+    init();
+  }catch(e){
+    document.getElementById('content-area').innerHTML=
+      `<div class="welcome"><div class="welcome-body" style="color:#e06c75">
+      Failed to load wiki-index.json — run the build script.<br><small>${e.message}</small>
+      </div></div>`;
+  }
+}
+
+function init(){
+  document.getElementById('pill-files').textContent=`${INDEX.file_count} files`;
+  document.getElementById('pill-topics').textContent=`${Object.keys(INDEX.topics||{}).length} OOP topics`;
+  document.getElementById('file-count').textContent=INDEX.file_count;
+  document.getElementById('github-btn').href=`https://github.com/${GITHUB_REPO}`;
+  buildFileTree();
+  buildGraph();
+  document.getElementById('search').addEventListener('input',e=>buildFileTree(e.target.value.trim()));
+}
+
+function badge(fn,status){
+  if(status&&status.startsWith('INCOMPLETE'))return'<span class="file-badge badge-warn">⚠</span>';
+  if(fn==='facts.md')return'<span class="file-badge badge-facts">facts</span>';
+  if(fn==='pitfalls.md')return'<span class="file-badge badge-pitfalls">pitfalls</span>';
+  if(fn.endsWith('.yaml'))return'<span class="file-badge badge-meta">yaml</span>';
+  return'<span class="file-badge badge-meta">md</span>';
+}
+function icon(fn){
+  return fn==='facts.md'?'📄':fn==='pitfalls.md'?'⚠️':fn.endsWith('.yaml')?'⛏️':'📝';
+}
+
+function buildFileTree(filter=''){
+  const tree=document.getElementById('file-tree');
+  tree.innerHTML='';
+  const groups={};
+  Object.values(INDEX.files).forEach(f=>{
+    if(filter&&!f.path.toLowerCase().includes(filter.toLowerCase())
+            &&!f.title.toLowerCase().includes(filter.toLowerCase()))return;
+    (groups[f.folder]=groups[f.folder]||[]).push(f);
+  });
+  const ordered=Object.keys(FOLDER_META).filter(k=>groups[k]);
+  const extra=Object.keys(groups).filter(k=>!FOLDER_META[k]);
+  [...ordered,...extra].forEach(folder=>{
+    const files=groups[folder];
+    const meta=FOLDER_META[folder]||{color:'#8fa0b5',label:folder};
+    const wrap=document.createElement('div');
+    wrap.className='folder';
+    const hdr=document.createElement('div');
+    hdr.className='folder-hdr';
+    hdr.innerHTML=`<span class="folder-arrow">▾</span>
+      <span class="folder-dot" style="background:${meta.color}"></span>
+      <span style="flex:1">${meta.label}</span>
+      <span style="font-size:9px;color:var(--text-3)">${files.length}</span>`;
+    hdr.onclick=()=>{
+      wrap.classList.toggle('collapsed');
+      const inner=wrap.querySelector('.folder-files');
+      inner.style.maxHeight=wrap.classList.contains('collapsed')?'0':inner.scrollHeight+'px';
+    };
+    wrap.appendChild(hdr);
+    const inner=document.createElement('div');
+    inner.className='folder-files';
+    inner.style.maxHeight='600px';
+    files.forEach(f=>{
+      const item=document.createElement('div');
+      item.className='file-item';
+      item.dataset.path=f.path;
+      item.innerHTML=`<span style="font-size:11px">${icon(f.filename)}</span>
+        <span class="file-label" title="${f.path}">${f.filename}</span>
+        ${badge(f.filename,f.status)}`;
+      item.onclick=()=>openFile(f.path);
+      inner.appendChild(item);
+    });
+    wrap.appendChild(inner);
+    tree.appendChild(wrap);
+  });
+}
+
+function openFile(path){
+  activeFile=path;
+  document.querySelectorAll('.file-item').forEach(el=>
+    el.classList.toggle('active',el.dataset.path===path));
+  const f=INDEX.files[path];
+  if(f)renderContent(f);
+}
+
+function renderContent(f){
+  const tags=(Array.isArray(f.tags)?f.tags:[]).map(t=>`<span class="meta-tag">${t}</span>`).join('');
+  const lecs=(Array.isArray(f.source_lectures)?f.source_lectures:[]).map(l=>
+    `<span class="meta-tag" style="color:var(--amber)">${l}</span>`).join('');
+  const warn=f.status&&f.status.startsWith('INCOMPLETE')
+    ?`<div class="status-warn">⚠️ ${f.status}</div>`:'';
+  let html=marked.parse(f.content||'*(empty)*');
+  html=html.replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g,(_,target,label)=>
+    `<span class="wiki-a" onclick="openWikiLink('${target.trim()}')">${label||target}</span>`);
+  const editUrl=`https://github.com/${GITHUB_REPO}/edit/${GITHUB_BRANCH}/${f.path}`;
+  const rawUrl=`https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/${f.path}`;
+  document.getElementById('content-area').innerHTML=`
+    <div class="content-hdr">
+      <div class="content-path">${f.path}</div>
+      <div class="content-title">${f.title}</div>
+      <div class="content-meta">${tags}${lecs}</div>
+      <div class="content-actions">
+        <a class="action-btn" href="${editUrl}" target="_blank">✏️ Edit on GitHub</a>
+        <a class="action-btn" href="${rawUrl}" target="_blank">⬇ Raw</a>
+        <button class="action-btn" onclick="navigator.clipboard.writeText('${f.path}')">📋 Path</button>
+      </div>
+    </div>
+    <div class="content-body">${warn}<div class="md">${html}</div></div>`;
+}
+
+function openWikiLink(target){
+  const lower=target.toLowerCase();
+  const match=Object.keys(INDEX.files).find(p=>
+    p.toLowerCase().includes(lower)||lower.includes(p.toLowerCase().replace('.md','')));
+  if(match)openFile(match);
+}
+
+function buildGraph(){
+  const svg=d3.select('#graph-svg');
+  const el=document.querySelector('.panel-center');
+  const W=el.clientWidth,H=el.clientHeight;
+  const g=svg.append('g');
+  svg.call(d3.zoom().scaleExtent([.3,3]).on('zoom',e=>g.attr('transform',e.transform)));
+  const sim=d3.forceSimulation(TOPIC_NODES)
+    .force('link',d3.forceLink(GRAPH_LINKS).id(d=>d.id)
+      .distance(d=>d.w>.7?110:190).strength(d=>d.w))
+    .force('charge',d3.forceManyBody().strength(-320))
+    .force('center',d3.forceCenter(W/2,H/2))
+    .force('collision',d3.forceCollide().radius(d=>d.size+26));
+  const link=g.append('g').selectAll('line').data(GRAPH_LINKS).join('line')
+    .attr('stroke','#2a3441')
+    .attr('stroke-width',d=>d.w>.6?1.5:.8)
+    .attr('stroke-opacity',d=>d.w*.9);
+  const nodeG=g.append('g').selectAll('g').data(TOPIC_NODES).join('g')
+    .style('cursor','pointer')
+    .call(d3.drag()
+      .on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y})
+      .on('drag', (e,d)=>{d.fx=e.x;d.fy=e.y})
+      .on('end',  (e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  nodeG.append('circle').attr('r',d=>d.size)
+    .attr('fill',d=>d.color).attr('fill-opacity',.85)
+    .attr('stroke','#0e1117').attr('stroke-width',2);
+  nodeG.each(function(d){
+    d.label.split('\n').forEach((line,i)=>{
+      d3.select(this).append('text')
+        .attr('dy',d.size+12+i*10).attr('text-anchor','middle')
+        .attr('fill','#8fa0b5')
+        .style('font-family','JetBrains Mono,monospace')
+        .style('font-size','9px').style('pointer-events','none')
+        .text(line);
+    });
+  });
+  const tip=document.getElementById('tooltip');
+  nodeG
+    .on('mouseover',(e,d)=>{
+      const meta=INDEX?.topics?.[d.folder];
+      tip.style.opacity='1';
+      tip.innerHTML=meta
+        ?`<strong>${d.label.replace(/\n/g,' ')}</strong><br>Week ${meta.week||'—'}<br><span style="color:#8fa0b5">${meta.summary}</span>`
+        :d.label.replace(/\n/g,' ');
+    })
+    .on('mousemove',e=>{tip.style.left=(e.pageX+12)+'px';tip.style.top=(e.pageY-20)+'px'})
+    .on('mouseout',()=>tip.style.opacity='0')
+    .on('click',(e,d)=>{
+      const key=Object.keys(INDEX.files).find(p=>p.startsWith(d.folder)&&p.endsWith('facts.md'));
+      if(key)openFile(key);
+      nodeG.select('circle')
+        .attr('stroke',n=>n.id===d.id?'white':'#0e1117')
+        .attr('stroke-width',n=>n.id===d.id?3:2)
+        .attr('r',n=>n.id===d.id?n.size*1.3:n.size);
+    });
+  sim.on('tick',()=>{
+    link.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y)
+        .attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+    nodeG.attr('transform',d=>`translate(${d.x},${d.y})`);
+  });
+  const leg=document.getElementById('graph-legend');
+  TOPIC_NODES.filter(n=>n.id!=='cm').forEach(n=>{
+    const li=document.createElement('div');li.className='gl-item';
+    li.innerHTML=`<div class="gl-dot" style="background:${n.color}"></div>${n.label.replace(/\n/g,' ')}`;
+    leg.appendChild(li);
+  });
+}
+
+loadIndex();
+</script>
+</body>
+</html>
